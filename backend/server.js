@@ -434,6 +434,18 @@ app.post('/api/staff/login', loginLimiter, async (req, res) => {
 
 const requireAdmin = (req, res, next) => (who(req).role === 'admin' ? next() : res.status(403).json({ ok: false, error: 'Only an admin can manage staff accounts.' }));
 app.get('/api/staff/users', requireAdmin, (req, res) => res.json({ ok: true, users: db.all('_users').map(u => ({ user: u.id, role: u.data.role, name: u.data.name || '', h: u.data.h || '' })) }));
+// Any logged-in staff member can change their own password (old password needed).
+app.post('/api/staff/password', loginLimiter, async (req, res) => {
+  const w = who(req), b = req.body || {};
+  if (!isStaff(w)) return res.status(401).json({ ok: false, error: 'Please log in first.' });
+  const rec = db.get('_users', w.user);
+  if (!rec || typeof b.old !== 'string' || !(await checkPass(b.old, rec.hash))) return res.status(403).json({ ok: false, error: 'Your current password is wrong.' });
+  if (typeof b.pass !== 'string' || b.pass.length < 10 || b.pass.length > 200) return res.status(400).json({ ok: false, error: 'New password must be at least 10 characters.' });
+  await db.put('_users', w.user, { ...rec, hash: await hashPass(b.pass) });
+  db.put('_log', Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase(), { ts: new Date().toISOString(), user: w.user, who: rec.name || w.user, h: rec.h || '', col: 'login', text: 'Changed own password' }).catch(() => {});
+  res.json({ ok: true });
+});
+
 app.post('/api/staff/users', requireAdmin, async (req, res) => {
   const b = req.body || {}, user = str(b.user, 30).toLowerCase(), role = b.role === 'admin' ? 'admin' : 'staff';
   if (!USER_RE.test(user)) return res.status(400).json({ ok: false, error: 'Username: 3–30 small letters, digits, dot, dash or underscore.' });

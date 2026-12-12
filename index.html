@@ -426,7 +426,11 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <h2>Staff portal</h2>
 <p class="muted">No password in this demo. A live site gives each role its own login and role-based access.</p>
 <div class="panel" id="slogin" hidden style="max-width:520px"><h3>Hospital login</h3><p class="muted" style="margin-top:0">For hospitals in the HealWeal network. Log in to edit your hospital details, photos and building structure, manage beds, and make bills. Ask your HealWeal admin for an account.</p><p class="note" id="slnote" hidden></p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
-<p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="slogout">Log out</button></p>
+<p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="spwb" type="button">Change my password</button> <button class="chip sm" id="slogout">Log out</button></p>
+<form id="spwf" class="panel" hidden style="max-width:520px;margin-bottom:14px"><h3>Change my password</h3>
+<label for="spwo">Current password</label><input id="spwo" type="password" required autocomplete="current-password">
+<div class="row"><div><label for="spwn">New password (10+ characters)</label><input id="spwn" type="password" required minlength="10" autocomplete="new-password"></div><div><label for="spwn2">New password again</label><input id="spwn2" type="password" required minlength="10" autocomplete="new-password"></div></div>
+<button class="btn" type="submit">Save new password</button> <button class="chip sm" type="button" id="spwx">Cancel</button><div id="spwm" aria-live="polite"></div></form>
 <div id="staffwrap">
 <div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true" id="tadmin">Admin</button><button class="chip" data-t="admin" data-edit="1" aria-pressed="false" id="tedit">Edit hospital details</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="blood" aria-pressed="false">Blood requests <span id="brqn"></span></button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
 
@@ -1195,6 +1199,13 @@ $('#brql').addEventListener('click',e=>{const b=e.target.closest('[data-brok],[d
  else if(b.dataset.brno){r.status='no';toast('Marked not available. Call the patient to guide them.')}
  else{r.status='done';S.records.push({id:nid('E'),mob:r.mob,hosp:r.hosp,date:today(),type:'admission',title:'Blood issued: '+r.units+' unit'+(r.units>1?'s':'')+' of '+r.group,detail:r.reason||''});toast('Blood issued')}
  save();breqPanel();bloodUI()});
+$('#spwb').addEventListener('click',()=>{$('#spwf').hidden=false;$('#spwm').innerHTML='';$('#spwo').focus()});
+$('#spwx').addEventListener('click',()=>{$('#spwf').reset();$('#spwf').hidden=true});
+$('#spwf').addEventListener('submit',async e=>{e.preventDefault();const n=$('#spwn').value;
+ if(n!==$('#spwn2').value){$('#spwm').innerHTML='<div class="note">The two new passwords do not match.</div>';return}
+ const j=await srv('POST','/api/staff/password',{old:$('#spwo').value,pass:n}).catch(()=>({error:'Network error. Try again.'}));
+ if(!j.ok){$('#spwm').innerHTML=`<div class="note">${esc(j.error||'Could not change the password.')}</div>`;return}
+ $('#spwf').reset();$('#spwf').hidden=true;toast('Password changed. Use the new password next time you log in.')});
 $('#lgh').addEventListener('change',changeLog);$('#lgr').addEventListener('click',changeLog);
 $('#bgsel').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b)return;bgPick=b.dataset.bg;bloodUI()});
 $('#bmh').addEventListener('change',()=>{selBed=0;bedMgr()});$('#bmw').addEventListener('change',()=>{selBed=0;bedMgr()});
