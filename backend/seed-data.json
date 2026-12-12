@@ -43,7 +43,29 @@
      8,
      6
     ]
-   }
+   },
+   "floors": [
+    [
+     "Ground floor",
+     "Emergency and trauma, reception, pharmacy, ambulance bay"
+    ],
+    [
+     "1st floor",
+     "OPD clinics, laboratory, X-ray and CT scan"
+    ],
+    [
+     "2nd floor",
+     "General wards"
+    ],
+    [
+     "3rd floor",
+     "Special and private rooms"
+    ],
+    [
+     "4th floor",
+     "ICU, ventilator beds and 2 operation theatres"
+    ]
+   ]
   }
  },
  {
@@ -88,7 +110,25 @@
      6,
      4
     ]
-   }
+   },
+   "floors": [
+    [
+     "Ground floor",
+     "Emergency, reception, pharmacy, blood bank"
+    ],
+    [
+     "1st floor",
+     "OPD, laboratory, MRI and ultrasound"
+    ],
+    [
+     "2nd floor",
+     "General wards and maternity ward"
+    ],
+    [
+     "3rd floor",
+     "Special rooms, ICU and operation theatre"
+    ]
+   ]
   }
  },
  {
@@ -138,7 +178,33 @@
      10,
      9
     ]
-   }
+   },
+   "floors": [
+    [
+     "Ground floor",
+     "Emergency, reception, pharmacy, dialysis unit"
+    ],
+    [
+     "1st floor",
+     "OPD, laboratory, X-ray"
+    ],
+    [
+     "2nd floor",
+     "General wards"
+    ],
+    [
+     "3rd floor",
+     "Special rooms and NICU"
+    ],
+    [
+     "4th floor",
+     "ICU and ventilator beds"
+    ],
+    [
+     "5th floor",
+     "Operation theatres and recovery"
+    ]
+   ]
   }
  },
  {
