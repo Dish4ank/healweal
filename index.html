@@ -265,7 +265,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 
 <nav><div class="wrap">
 <a class="logo" href="#home"><img src="logo-icon.png" alt="" width="46" height="40"><span>Heal<b>Weal</b></span></a>
-<div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Staff</a></div>
+<div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Hospital login</a></div>
 <a class="em" href="tel:108">SOS 108</a>
 </div></nav>
 <div id="dbst" class="dbst" role="status">Demo mode: data is saved on this device only</div>
@@ -392,7 +392,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <section class="band" id="staff"><div class="wrap">
 <h2>Staff portal</h2>
 <p class="muted">No password in this demo. A live site gives each role its own login and role-based access.</p>
-<div class="panel" id="slogin" hidden style="max-width:520px"><h3>Staff login</h3><p class="muted" style="margin-top:0">For hospital staff only. Ask your HealWeal admin for an account.</p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
+<div class="panel" id="slogin" hidden style="max-width:520px"><h3>Hospital login</h3><p class="muted" style="margin-top:0">For hospitals in the HealWeal network. Log in to edit your hospital details, photos and building structure, manage beds, and make bills. Ask your HealWeal admin for an account.</p><p class="note" id="slnote" hidden></p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
 <p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="slogout">Log out</button></p>
 <div id="staffwrap">
 <div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true" id="tadmin">Admin</button><button class="chip" data-t="admin" data-edit="1" aria-pressed="false" id="tedit">Edit hospital details</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
@@ -547,7 +547,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <a href="#portal" data-s="portal"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M12 5v6M9 15h6M9 18h4"/></svg>Records</a>
 <a href="#care" data-s="care"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9"/></svg>Lab</a>
 <a href="#transfer" data-s="transfer"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Transfer</a>
-<a href="#staff" data-s="staff"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Staff</a>
+<a href="#staff" data-s="staff"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Hospital</a>
 </div>
 
 <dialog id="dlg"><div class="dh"><h3 id="dlgt"></h3><button id="dlgclose" aria-label="Close">×</button></div><div class="in" id="dlgb"></div></dialog>
@@ -714,7 +714,8 @@ function goServer(){
  dbst('Connecting to the HealWeal server…');gate();all();poll()}
 const myH=()=>staff&&staff.role!=='admin'&&staff.h?staff.h:'';
 const canEdit=id=>!SERVER||(staff&&(staff.role==='admin'||!staff.h||staff.h===id));
-function openEdit(id){if(!canEdit(id))return;if(SERVER&&!staff){$('#staff').scrollIntoView({behavior:'smooth'});return}
+let pendEdit='';function openEdit(id){if(SERVER&&!staff){pendEdit=id;$('#slnote').hidden=false;$('#slnote').textContent='Log in with your hospital account to edit '+H(id).name+'. The edit form opens right after login.';$('#staff').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#su').focus({preventScroll:true}),600);return}
+ if(!canEdit(id)){toast('You can edit only your own hospital.');return}
  $('#ahosp').value=id;admin();$$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c.id==='tedit'));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!=='admin');
  $('#staff').scrollIntoView({behavior:'instant'});setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function gate(){
@@ -836,7 +837,7 @@ function board(){
  <div class="minis">${WARDS.map(([k,n])=>{const f=h.beds[k][0]-h.beds[k][1];return `<div><b class="${f>0?'':'full'}">${f}</b><span>${n} free</span><em>${rupee(RT(h,k))}/day</em></div>`}).join('')}</div>
  ${h.about?`<p class="about">${esc(h.about)}</p>`:''}
  ${(h.fac||[]).length?`<div class="facs">${h.fac.map(f=>`<span>${esc(FN(f))}</span>`).join('')}</div>`:''}
- <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call hospital</a>`:''} ${canEdit(h.id)?`<button class="btn ghost dir" type="button" data-edith="${esc(h.id)}">Edit details</button>`:''}</div>`;
+ <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call hospital</a>`:''} ${canEdit(h.id)?`<button class="btn ghost dir" type="button" data-edith="${esc(h.id)}">Edit details</button>`:(SERVER&&!staff?`<button class="btn ghost dir" type="button" data-edith="${esc(h.id)}">Is this your hospital? Edit details</button>`:'')}</div>`;
  const ph=photosOf(h.id);
  {const F=h.floors||[];$('#bld').hidden=!F.length;$('#bld').innerHTML=F.length?`<h3>Building structure</h3><p>${esc(h.name)} · ${F.length} floor${F.length>1?'s':''}. Top floor is at the top.</p><div class="tower" role="list">${F.slice().reverse().map(([a,b])=>`<div class="flr${/ground|emergency/i.test(a)?' g':''}" role="listitem"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}<div class="ground" aria-hidden="true"></div></div>`:''}
  $('#gal').innerHTML=ph.length?ph.map(p=>`<button class="gfig" type="button" data-photo="${esc(p.id)}"><img src="${esc(psrc(p))}" alt="${esc(PKN(p.kind)+(p.cap?': '+p.cap:''))}" loading="lazy"><span><b>${esc(PKN(p.kind))}</b>${esc(p.cap||'')}</span></button>`).join(''):`<div class="empty">No photos of ${esc(h.name)} yet. Hospital staff can add building and room photos in Staff → Admin → Hospital photos.</div>`;
@@ -1276,7 +1277,7 @@ $('#slf').addEventListener('submit',async e=>{e.preventDefault();$('#slmsg').inn
  try{const r=await fetch('/api/staff/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:$('#su').value.trim(),pass:$('#spw').value})});const j=await r.json();
   if(!j.ok){$('#slmsg').innerHTML=`<div class="note">${esc(j.error||'Login failed.')}</div>`;return}
   staff={token:j.token,role:j.role,name:j.name,h:j.h||'',user:$('#su').value.trim().toLowerCase(),exp:Date.now()+11.5*3600e3};try{localStorage.setItem('hw-staff',JSON.stringify(staff))}catch(x){}
-  $('#slf').reset();gate();prev='';poll();toast('Welcome, '+j.name)}
+  $('#slf').reset();gate();prev='';poll();toast('Welcome, '+j.name);if(pendEdit||staff.h){const id=pendEdit||staff.h;pendEdit='';$('#slnote').hidden=true;setTimeout(()=>openEdit(id),400)}}
  catch(x){$('#slmsg').innerHTML='<div class="note">Network error. Try again.</div>'}});
 $('#slogout').addEventListener('click',()=>{staff=null;gate.done=0;try{localStorage.removeItem('hw-staff')}catch(e){}gate();prev='';poll();toast('Logged out of staff portal')});
 $('#uf').addEventListener('submit',async e=>{e.preventDefault();
