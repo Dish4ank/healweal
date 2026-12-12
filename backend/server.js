@@ -217,9 +217,9 @@ app.get('/api/me', requireLogin, (req, res) => res.json({ ok: true, mobile: req.
 //   everyone      : hospitals, doctors, medicine stock, which appointment slots are taken
 //   patient (OTP) : the above + their own file (profile, records, labs, appointments, transfers, prescriptions)
 //   staff (login) : everything, and may change everything
-const COLS = ['hosp', 'docs', 'patients', 'records', 'transfers', 'appts', 'rx', 'stock', 'labs', 'meta', 'photos', 'adm'];
+const COLS = ['hosp', 'docs', 'patients', 'records', 'transfers', 'appts', 'rx', 'stock', 'labs', 'meta', 'photos', 'adm', 'breq'];
 const PUBLIC = ['hosp', 'docs', 'stock', 'meta', 'photos'];
-const OWN = { records: 'mob', labs: 'mob', appts: 'mob', transfers: 'mob', rx: 'mob', adm: 'mob' };
+const OWN = { records: 'mob', labs: 'mob', appts: 'mob', transfers: 'mob', rx: 'mob', adm: 'mob', breq: 'mob' };
 const ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,150}$/;
 const str = (v, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
@@ -280,6 +280,12 @@ function patientDoc(w, c, id, d) {
     const l = { mob: w.mobile, name: str(d.name, 80), hosp: str(d.hosp, 60), test: str(d.test, 30), by: 'walk-in', date: str(d.date, 10), status: 'ordered' };
     if (d.mob !== w.mobile || !l.name || !db.get('hosp', l.hosp) || !/^[a-z0-9]{2,12}$/.test(l.test) || !/^L[A-Z0-9]{3,12}$/.test(id)) return null;
     return l;
+  }
+  if (c === 'breq') {
+    const G = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'], by = new Date(d.by);
+    const r = { mob: w.mobile, name: str(d.name, 80), hosp: str(d.hosp, 60), group: str(d.group, 3), units: Math.max(1, Math.min(10, Math.round(+d.units || 1))), by: isNaN(by) ? '' : by.toISOString(), need: str(d.need, 4), reason: str(d.reason, 160), status: 'new', ts: new Date().toISOString() };
+    if (d.mob !== w.mobile || !r.name || !db.get('hosp', r.hosp) || !G.includes(r.group) || !r.by || !/^B[A-Z0-9]{3,14}$/.test(id)) return null;
+    return r;
   }
   if (c === 'patients' && id === w.mobile) return { name: str(d.name, 80), age: '', gender: '', blood: '', allergies: '' };
   return null;

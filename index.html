@@ -359,6 +359,19 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <div class="bgchips picker" id="bgsel" role="group" aria-label="Blood group"></div>
 <p class="bsum" id="bsum" aria-live="polite"></p>
 <div id="bblist"></div>
+<div class="panel" id="breqp" hidden style="margin-top:16px">
+<h3>Request blood</h3>
+<p class="muted" style="margin-top:0">Tell the blood bank how many units you need and by when. They will call you to confirm.</p>
+<form id="brf">
+<div class="row"><div><label for="brh">Hospital</label><select id="brh"></select></div><div><label for="bru">Units needed</label><input id="bru" type="number" min="1" max="10" value="1" required></div></div>
+<label for="brw">Needed by</label><select id="brw"><option value="1">Emergency: within 1 hour</option><option value="3">Within 3 hours</option><option value="6">Within 6 hours</option><option value="24">Within 24 hours</option><option value="48">Within 2 days</option><option value="at">On a date and time I choose</option></select>
+<div id="brat" hidden><label for="brdt">Date and time</label><input id="brdt" type="datetime-local"></div>
+<div class="row"><div><label for="brn">Patient name</label><input id="brn" required maxlength="80" autocomplete="name"></div><div><label for="brm">Mobile</label><input id="brm" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="9876543210"></div></div>
+<label for="brr">Reason (optional)</label><input id="brr" maxlength="160" placeholder="Surgery, accident, delivery, dialysis…">
+<button class="btn red" type="submit">Send blood request</button>
+</form>
+<div id="brmsg" aria-live="polite"></div>
+</div>
 </div></section>
 
 <section class="band" id="care"><div class="wrap">
@@ -415,7 +428,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <div class="panel" id="slogin" hidden style="max-width:520px"><h3>Hospital login</h3><p class="muted" style="margin-top:0">For hospitals in the HealWeal network. Log in to edit your hospital details, photos and building structure, manage beds, and make bills. Ask your HealWeal admin for an account.</p><p class="note" id="slnote" hidden></p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
 <p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="slogout">Log out</button></p>
 <div id="staffwrap">
-<div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true" id="tadmin">Admin</button><button class="chip" data-t="admin" data-edit="1" aria-pressed="false" id="tedit">Edit hospital details</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
+<div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true" id="tadmin">Admin</button><button class="chip" data-t="admin" data-edit="1" aria-pressed="false" id="tedit">Edit hospital details</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="blood" aria-pressed="false">Blood requests <span id="brqn"></span></button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
 
 <div id="t-admin">
 <div class="panel" style="margin-bottom:18px"><h3>Network overview</h3><div class="aov" id="aov"></div></div>
@@ -536,6 +549,12 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 </div>
 </div></div>
 
+<div id="t-blood" hidden>
+<div class="panel"><h3>Blood requests</h3><p class="muted" style="margin-top:0">Patients ask for blood here. The most urgent request is at the top. Accepting a request takes the units out of your blood bank stock.</p>
+<label for="brqh">Hospital</label><select id="brqh"></select>
+<ul class="list" id="brql"></ul></div>
+</div>
+
 <div id="t-lab" hidden><div class="two">
 <div class="panel"><label for="labh">Laboratory</label><select id="labh"></select>
 <div class="lstat" id="lstat"></div>
@@ -652,7 +671,7 @@ const seed={
  stock:{h1:mkStock([400,250,120,0,300,200,40,180,90,12]),h2:mkStock([150,60,0,90,120,0,25,140,200,0]),h3:mkStock([500,300,80,160,220,150,70,0,150,20])},
  labs:[{id:'L1',mob:'9876543210',name:'Ramesh Kumar',hosp:'h3',test:'lipid',by:'d9',date:'2026-12-02',status:'collected'},{id:'L2',mob:'9123456780',name:'Sunita Patel',hosp:'h3',test:'cbc',by:'walk-in',date:'',status:'ordered'}],
  photos:[],
- adm:[],
+ adm:[],breq:[],
  seq:1200,upd:''
 };
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -660,12 +679,12 @@ const fresh=()=>{const s=JSON.parse(JSON.stringify(seed));s.appts.forEach(a=>{if
 let S;
 try{S=JSON.parse(localStorage.getItem('healweal2'))}catch(e){}
 if(!S||!S.hosp||!S.records||!S.labs)S=fresh();
-if(!S.photos)S.photos=[];if(!S.adm)S.adm=[];
+if(!S.photos)S.photos=[];if(!S.adm)S.adm=[];if(!S.breq)S.breq=[];
 const nid=p=>p+Date.now().toString(36).slice(-5).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
 let cur=S.hosp[0]?.id,user=null;
 
 /* shared database: every hospital and phone sees the same rows */
-const COLS=['hosp','docs','patients','records','transfers','appts','rx','stock','labs','photos','adm'];
+const COLS=['hosp','docs','patients','records','transfers','appts','rx','stock','labs','photos','adm','breq'];
 let db=null,SERVER=false,staff=null,ptok={},pollT=0,prev='',LIVE=false,READY=false,last={},got=new Set(),loadT=0,rT=0;
 const sid=n=>String(n).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,150)||'x';
 const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v??null);
@@ -737,13 +756,13 @@ const myH=()=>staff&&staff.role!=='admin'&&staff.h?staff.h:'';
 const canEdit=id=>SERVER?!!(staff&&(staff.role==='admin'||!staff.h||staff.h===id)):!!(document.getElementById('staffwrap')&&!document.getElementById('staffwrap').hidden);
 let pendEdit='';function openEdit(id){if(SERVER&&!staff){pendEdit=id;$('#slnote').hidden=false;$('#slnote').textContent='Log in with your hospital account to edit '+H(id).name+'. The edit form opens right after login.';$('#staff').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#su').focus({preventScroll:true}),600);return}
  if(!canEdit(id)){toast('You can edit only your own hospital.');return}
- $('#ahosp').value=id;admin();$$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c.id==='tedit'));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!=='admin');
+ $('#ahosp').value=id;admin();$$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c.id==='tedit'));['admin','bed','rep','desk','doc','lab','pharm','blood'].forEach(t=>$('#t-'+t).hidden=t!=='admin');
  $('#staff').scrollIntoView({behavior:'instant'});setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function gate(){
  const ok=!SERVER||!!staff;$('#staffwrap').hidden=!ok;$('#slogin').hidden=ok;$('#sbar').hidden=!(SERVER&&staff);
  if(staff)$('#swho').textContent=staff.name+(staff.role==='admin'?' (admin)':'');
  $$('.staffonly').forEach(e=>e.hidden=!ok);$$('.staffnote').forEach(e=>e.hidden=ok);
- if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
+ if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh','#brqh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
  const mh=myH();$('#tadmin').textContent=mh?'My hospital':'Admin';$('#hfpanel').hidden=!!mh;$('#adel').hidden=!!mh;$('#addh').hidden=!!mh;
  ['#ahosp','#ph'].forEach(s=>{$(s).disabled=!!mh;if(mh&&S.hosp.some(h=>h.id===mh))$(s).value=mh});
  $('#upanel').hidden=!(SERVER&&staff&&staff.role==='admin');if(!$('#upanel').hidden)users()}
@@ -826,7 +845,7 @@ function bdocs(){const h=$('#bhosp').value,v=$('#bdoc').value,L=S.docs.filter(d=
 function fillSelects(){
  const ho=S.hosp.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
  {const v=$('#uh').value;$('#uh').innerHTML='<option value="">All hospitals</option>'+ho;$('#uh').value=v}
- ['#ahosp','#dh','#rh','#tfrom','#tin','#lh','#labh','#phosp','#ph','#bmh'].forEach(s=>{const v=$(s).value;$(s).innerHTML=ho;if(v&&S.hosp.some(h=>h.id===v))$(s).value=v});
+ ['#ahosp','#dh','#rh','#tfrom','#tin','#lh','#labh','#phosp','#ph','#bmh','#brqh'].forEach(s=>{const v=$(s).value;$(s).innerHTML=ho;if(v&&S.hosp.some(h=>h.id===v))$(s).value=v});
  const tv=$('#tto').value;$('#tto').innerHTML=ho;const td=S.hosp[2]||S.hosp[1]||S.hosp[0];$('#tto').value=tv&&S.hosp.some(h=>h.id===tv)?tv:(td?td.id:'');
  {const v=$('#rph').value;$('#rph').innerHTML='<option value="all">All hospitals</option>'+ho;$('#rph').value=v&&(v==='all'||S.hosp.some(h=>h.id===v))?v:'all'}
  const dv=$('#dhosp').value;$('#dhosp').innerHTML='<option value="all">All hospitals</option>'+ho;$('#dhosp').value=dv||'all';
@@ -1052,15 +1071,27 @@ function transfers(){
 function deskPreview(){const m=$('#rmob').value.trim();$('#rprev').innerHTML=/^[6-9]\d{9}$/.test(m)?patientFile(m):'<p class="muted">Type a patient mobile to see their file. Existing patients fill in automatically.</p>'}
 const BG=['A+','A-','B+','B-','O+','O-','AB+','AB-'];let bgPick='';
 const hasBB=h=>(h.fac||[]).includes('bloodbank')||Object.values(h.blood||{}).some(v=>v>0);
+const BW={'1':'within 1 hour','3':'within 3 hours','6':'within 6 hours','24':'within 24 hours','48':'within 2 days'};
+const left=iso=>{const m=Math.round((new Date(iso)-Date.now())/6e4);if(m<0)return{t:'Overdue by '+dur(-m),c:'r'};return{t:'Needed in '+dur(m),c:m<=60?'r':m<=360?'':'g'}};
+const dur=m=>m<60?m+' min':m<1440?Math.floor(m/60)+' h '+(m%60?m%60+' min':''):Math.floor(m/1440)+' day'+(m>=2880?'s':'')+' '+(Math.floor(m%1440/60)?Math.floor(m%1440/60)+' h':'');
+const BRS={new:'Waiting',ok:'Accepted, blood kept ready',done:'Blood issued',no:'Not available'};
+function breqPanel(){const hq=$('#brqh').value;const L=S.breq.filter(r=>r.hosp===hq).sort((a,b)=>(a.status==='new'||a.status==='ok'?0:1)-(b.status==='new'||b.status==='ok'?0:1)||a.by.localeCompare(b.by));
+ const n=S.breq.filter(r=>r.status==='new'&&(!myH()||r.hosp===myH())).length;$('#brqn').textContent=n?'('+n+')':'';
+ $('#brql').innerHTML=L.map(r=>{const lf=left(r.by),h=H(r.hosp),have=+(h.blood||{})[r.group]||0,open=r.status==='new'||r.status==='ok';return `<li><b>${esc(r.group)} · ${r.units} unit${r.units>1?'s':''}</b> for <b>${esc(r.name)}</b> ${open?`<span class="tag ${lf.c}">${lf.t}</span>`:''} <span class="tag ${r.status==='done'?'g':r.status==='no'?'r':''}">${BRS[r.status]}</span><br>
+ <span class="muted">Needed by ${new Date(r.by).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · +91 ${esc(r.mob)}${r.reason?' · '+esc(r.reason):''} · token ${esc(r.id)}</span><br>
+ ${r.status==='new'?`<span class="muted">In stock: ${have} unit${have!==1?'s':''} of ${esc(r.group)}</span><br><button class="chip sm" type="button" data-brok="${esc(r.id)}" ${have<r.units?'disabled':''}>Accept and keep ready</button> <button class="chip sm" type="button" data-brno="${esc(r.id)}">Not available</button>`:''}
+ ${r.status==='ok'?`<button class="chip sm" type="button" data-brdone="${esc(r.id)}">Mark blood issued</button>`:''}
+ <a class="chip sm" href="tel:${esc(r.mob)}">Call patient</a></li>`}).join('')||'<li class="muted">No blood requests for this hospital.</li>'}
 function bloodUI(){
  if(!$('#bgsel').children.length)$('#bgsel').innerHTML=BG.map(g=>`<button class="chip" type="button" data-bg="${g}" aria-pressed="false">${g}</button>`).join('');
  $$('#bgsel [data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===bgPick));
+ $('#breqp').hidden=!bgPick;if(bgPick){const v=$('#brh').value,B=S.hosp.filter(hasBB).sort((a,b)=>((b.blood||{})[bgPick]||0)-((a.blood||{})[bgPick]||0));$('#brh').innerHTML=B.map(h=>`<option value="${esc(h.id)}">${esc(h.name)} (${bgPick}: ${+(h.blood||{})[bgPick]||0} units)</option>`).join('');if(v&&B.some(h=>h.id===v))$('#brh').value=v;$('#breqp h3').textContent='Request '+bgPick+' blood'}
  if(!bgPick){$('#bsum').innerHTML='Which blood group do you need? Tap it above.';$('#bblist').innerHTML='';return}
  const L=S.hosp.filter(h=>((h.blood||{})[bgPick]||0)>0).sort((a,b)=>b.blood[bgPick]-a.blood[bgPick]),t=L.reduce((s,h)=>s+h.blood[bgPick],0);
  $('#bsum').innerHTML=L.length?`<b>${bgPick}</b> blood: ${t} unit${t>1?'s':''} available at ${L.length} hospital${L.length>1?'s':''}.`:`<b>${bgPick}</b> blood is not available in any HealWeal hospital right now. Call 108 or the nearest government blood bank.`;
  $('#bblist').innerHTML=L.map(h=>{const v=h.blood[bgPick];return `<div class="bbh"><h3>${esc(h.name)} <span class="tag ${v<5?'':'g'}">${bgPick}: ${v} unit${v>1?'s':''}${v<5?' (low)':''}</span></h3><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.bloodUpd?' · updated '+fmtDate(h.bloodUpd.slice(0,10))+' '+new Date(h.bloodUpd).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}</span>
  <p style="margin:10px 0 0"><a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call blood bank</a>`:''}</p></div>`}).join('')}
-function all(){fillSelects();bloodUI();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
+function all(){fillSelects();bloodUI();breqPanel();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
 
 /* OTP engine: real SMS through the HealWeal server when available, on-screen SMS otherwise */
 const verified=new Set(),OTPS={},boxes=$$('#otpgrid input');
@@ -1140,6 +1171,23 @@ $('#pf').addEventListener('submit',async e=>{e.preventDefault();const h=$('#ph')
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;if(!confirm('Remove this photo?'))return;
  S.photos=S.photos.filter(p=>p.id!==b.dataset.pdel);save();plist();board();toast('Photo removed')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edith]');if(b)openEdit(b.dataset.edith)});
+$('#brw').addEventListener('change',()=>{$('#brat').hidden=$('#brw').value!=='at';$('#brdt').required=$('#brw').value==='at'});
+$('#brf').addEventListener('submit',async e=>{e.preventDefault();$('#brmsg').innerHTML='';
+ const m=$('#brm').value.trim(),name=$('#brn').value.trim(),w=$('#brw').value;let by;
+ if(w==='at'){by=new Date($('#brdt').value);if(isNaN(by)||by<Date.now()-6e4){$('#brmsg').innerHTML='<div class="note">Choose a date and time in the future.</div>';return}}else by=new Date(Date.now()+(+w)*36e5);
+ if(!(await needOtp(m,'send your blood request','booking'))){$('#brmsg').innerHTML='<div class="note">A blood request needs mobile verification.</div>';return}
+ if(!S.patients[m])S.patients[m]={name,age:'',gender:'',blood:'',allergies:''};
+ const r={id:nid('B'),mob:m,name,hosp:$('#brh').value,group:bgPick,units:Math.max(1,Math.min(10,+$('#bru').value||1)),by:by.toISOString(),need:w,reason:$('#brr').value.trim(),status:'new',ts:new Date().toISOString()};
+ S.breq.push(r);save();
+ $('#brmsg').innerHTML=`<div class="note ok">Request sent to <b>${esc(H(r.hosp).name)}</b>: ${r.units} unit${r.units>1?'s':''} of <b>${esc(r.group)}</b>, needed ${w==='at'?'by '+by.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):BW[w]}. Token <b>${esc(r.id)}</b>. The blood bank will call you on +91 ${esc(m)}.${telOf(H(r.hosp))?` In an emergency, also call <a href="tel:${esc(telOf(H(r.hosp)))}">${esc(H(r.hosp).phone)}</a>.`:''}</div>`;
+ $('#brn').value='';$('#brm').value='';$('#brr').value='';$('#bru').value=1;breqPanel();toast('Blood request '+r.id+' sent')});
+$('#brqh').addEventListener('change',breqPanel);
+$('#brql').addEventListener('click',e=>{const b=e.target.closest('[data-brok],[data-brno],[data-brdone]');if(!b)return;
+ const id=b.dataset.brok||b.dataset.brno||b.dataset.brdone,r=S.breq.find(x=>x.id===id);if(!r)return;const h=H(r.hosp);
+ if(b.dataset.brok){const have=+(h.blood||{})[r.group]||0;if(have<r.units){toast('Not enough '+r.group+' in stock.');return}h.blood={...h.blood,[r.group]:have-r.units};h.bloodUpd=new Date().toISOString();r.status='ok';toast(r.units+' unit(s) of '+r.group+' kept ready for '+r.name)}
+ else if(b.dataset.brno){r.status='no';toast('Marked not available. Call the patient to guide them.')}
+ else{r.status='done';S.records.push({id:nid('E'),mob:r.mob,hosp:r.hosp,date:today(),type:'admission',title:'Blood issued: '+r.units+' unit'+(r.units>1?'s':'')+' of '+r.group,detail:r.reason||''});toast('Blood issued')}
+ save();breqPanel();bloodUI()});
 $('#bgsel').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b)return;bgPick=b.dataset.bg;bloodUI()});
 $('#bmh').addEventListener('change',()=>{selBed=0;bedMgr()});$('#bmw').addEventListener('change',()=>{selBed=0;bedMgr()});
 $('#bmgrid').addEventListener('click',e=>{const b=e.target.closest('[data-bed]');if(!b)return;selBed=+b.dataset.bed;$$('#bmgrid .bt').forEach(x=>x.setAttribute('aria-pressed',x===b));bedPanel();$('#bmp').scrollIntoView({behavior:'smooth',block:'nearest'})});
@@ -1255,7 +1303,7 @@ $('#tlist').addEventListener('click',e=>{
  save();transfers();board();stats();aov();admin();bedMgr();toast('Patient accepted.'+note)});
 /* admin */
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
- $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.edit){admin();setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(b.dataset.t==='bed')bedMgr()});
+ $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm','blood'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.t==='blood')breqPanel();if(b.dataset.edit){admin();setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(b.dataset.t==='bed')bedMgr()});
 $('#ahosp').addEventListener('change',admin);
 $('#asave').addEventListener('click',()=>{const h=H(myH()||$('#ahosp').value);if(!h.id)return;if(!canEdit(h.id)){toast('You can edit only your own hospital.');return}let bad=false;
  const nm=$('#aname').value.trim();if(nm)h.name=nm.slice(0,80);h.addr=$('#aaddr').value.trim().slice(0,120);h.city=$('#acity').value.trim().slice(0,40);h.phone=$('#aphone').value.trim().slice(0,30);
