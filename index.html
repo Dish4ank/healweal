@@ -395,12 +395,12 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <div class="panel" id="slogin" hidden style="max-width:520px"><h3>Staff login</h3><p class="muted" style="margin-top:0">For hospital staff only. Ask your HealWeal admin for an account.</p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
 <p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="slogout">Log out</button></p>
 <div id="staffwrap">
-<div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true">Admin</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
+<div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true" id="tadmin">Admin</button><button class="chip" data-t="admin" data-edit="1" aria-pressed="false" id="tedit">Edit hospital details</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
 
 <div id="t-admin">
 <div class="panel" style="margin-bottom:18px"><h3>Network overview</h3><div class="aov" id="aov"></div></div>
 <div class="two">
-<div class="panel">
+<div class="panel" id="epanel">
 <h3>Edit hospital details</h3>
 <p class="muted" style="margin-top:0">Each hospital can change its own details here. Patients see the changes at once.</p>
 <label for="ahosp">Hospital</label><select id="ahosp"></select>
@@ -416,7 +416,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <label for="aprices">Price list for bills (one per line: item - amount)</label><textarea id="aprices" placeholder="Doctor visit - 500&#10;Nursing care per day - 300&#10;Oxygen per day - 800"></textarea>
 <button class="btn" id="asave">Save hospital details</button> <button class="btn ghost" id="adel" type="button">Remove hospital</button> <span id="amsg" class="muted"></span>
 </div>
-<div class="panel">
+<div class="panel" id="hfpanel">
 <h3>Add a hospital</h3>
 <form id="hf">
 <label for="hname2">Hospital name</label><input id="hname2" required placeholder="Sunrise Care Hospital">
@@ -712,11 +712,18 @@ function goServer(){
  SERVER=true;LIVE=true;COLS.forEach(k=>S[k]=k==='patients'||k==='stock'?{}:[]);S.upd='';cur=undefined;
  $('#reset').hidden=true;$('#aboutdata').textContent='Hospitals, doctors, patient files and transfers are kept in one HealWeal database on this server. Everyone sees beds, doctors and medicines. A patient sees only their own file, after OTP. Hospital staff log in to see and change everything.';
  dbst('Connecting to the HealWeal server…');gate();all();poll()}
+const myH=()=>staff&&staff.role!=='admin'&&staff.h?staff.h:'';
+const canEdit=id=>!SERVER||(staff&&(staff.role==='admin'||!staff.h||staff.h===id));
+function openEdit(id){if(!canEdit(id))return;if(SERVER&&!staff){$('#staff').scrollIntoView({behavior:'smooth'});return}
+ $('#ahosp').value=id;admin();$$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c.id==='tedit'));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!=='admin');
+ $('#staff').scrollIntoView({behavior:'instant'});setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function gate(){
  const ok=!SERVER||!!staff;$('#staffwrap').hidden=!ok;$('#slogin').hidden=ok;$('#sbar').hidden=!(SERVER&&staff);
  if(staff)$('#swho').textContent=staff.name+(staff.role==='admin'?' (admin)':'');
  $$('.staffonly').forEach(e=>e.hidden=!ok);$$('.staffnote').forEach(e=>e.hidden=ok);
  if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
+ const mh=myH();$('#tadmin').textContent=mh?'My hospital':'Admin';$('#hfpanel').hidden=!!mh;$('#adel').hidden=!!mh;$('#addh').hidden=!!mh;
+ ['#ahosp','#ph'].forEach(s=>{$(s).disabled=!!mh;if(mh&&S.hosp.some(h=>h.id===mh))$(s).value=mh});
  $('#upanel').hidden=!(SERVER&&staff&&staff.role==='admin');if(!$('#upanel').hidden)users()}
 async function users(){const j=await srv('GET','/api/staff/users').catch(()=>({}));if(!j.ok)return;
  $('#ulist').innerHTML=j.users.map(u=>`<li><b>${esc(u.user)}</b> <span class="tag ${u.role==='admin'?'b':''}">${u.role==='admin'?'Admin':'Staff'}</span> <span class="muted">${esc(u.name)}${u.h?' · '+esc(H(u.h).name):''}</span> ${u.user===staff.user?'':`<button class="chip sm" data-udel="${esc(u.user)}">Remove</button>`}</li>`).join('')}
@@ -829,7 +836,7 @@ function board(){
  <div class="minis">${WARDS.map(([k,n])=>{const f=h.beds[k][0]-h.beds[k][1];return `<div><b class="${f>0?'':'full'}">${f}</b><span>${n} free</span><em>${rupee(RT(h,k))}/day</em></div>`}).join('')}</div>
  ${h.about?`<p class="about">${esc(h.about)}</p>`:''}
  ${(h.fac||[]).length?`<div class="facs">${h.fac.map(f=>`<span>${esc(FN(f))}</span>`).join('')}</div>`:''}
- <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call hospital</a>`:''}</div>`;
+ <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call hospital</a>`:''} ${canEdit(h.id)?`<button class="btn ghost dir" type="button" data-edith="${esc(h.id)}">Edit details</button>`:''}</div>`;
  const ph=photosOf(h.id);
  {const F=h.floors||[];$('#bld').hidden=!F.length;$('#bld').innerHTML=F.length?`<h3>Building structure</h3><p>${esc(h.name)} · ${F.length} floor${F.length>1?'s':''}. Top floor is at the top.</p><div class="tower" role="list">${F.slice().reverse().map(([a,b])=>`<div class="flr${/ground|emergency/i.test(a)?' g':''}" role="listitem"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}<div class="ground" aria-hidden="true"></div></div>`:''}
  $('#gal').innerHTML=ph.length?ph.map(p=>`<button class="gfig" type="button" data-photo="${esc(p.id)}"><img src="${esc(psrc(p))}" alt="${esc(PKN(p.kind)+(p.cap?': '+p.cap:''))}" loading="lazy"><span><b>${esc(PKN(p.kind))}</b>${esc(p.cap||'')}</span></button>`).join(''):`<div class="empty">No photos of ${esc(h.name)} yet. Hospital staff can add building and room photos in Staff → Admin → Hospital photos.</div>`;
@@ -1099,6 +1106,7 @@ $('#pf').addEventListener('submit',async e=>{e.preventDefault();const h=$('#ph')
  else if(!$('#pmsg .note'))$('#pmsg').innerHTML='<div class="note">Could not read that photo. Try a JPG or PNG.</div>'});
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;if(!confirm('Remove this photo?'))return;
  S.photos=S.photos.filter(p=>p.id!==b.dataset.pdel);save();plist();board();toast('Photo removed')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edith]');if(b)openEdit(b.dataset.edith)});
 $('#bmh').addEventListener('change',()=>{selBed=0;bedMgr()});$('#bmw').addEventListener('change',()=>{selBed=0;bedMgr()});
 $('#bmgrid').addEventListener('click',e=>{const b=e.target.closest('[data-bed]');if(!b)return;selBed=+b.dataset.bed;$$('#bmgrid .bt').forEach(x=>x.setAttribute('aria-pressed',x===b));bedPanel();$('#bmp').scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('#bmlist').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;const[k,i]=b.dataset.goto.split('|');$('#bmw').value=k;selBed=+i;bedMgr();$('#bmp').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -1213,9 +1221,9 @@ $('#tlist').addEventListener('click',e=>{
  save();transfers();board();stats();aov();admin();bedMgr();toast('Patient accepted.'+note)});
 /* admin */
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
- $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.t==='bed')bedMgr()});
+ $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.edit){admin();setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(b.dataset.t==='bed')bedMgr()});
 $('#ahosp').addEventListener('change',admin);
-$('#asave').addEventListener('click',()=>{const h=H($('#ahosp').value);if(!h.id)return;let bad=false;
+$('#asave').addEventListener('click',()=>{const h=H(myH()||$('#ahosp').value);if(!h.id)return;if(!canEdit(h.id)){toast('You can edit only your own hospital.');return}let bad=false;
  const nm=$('#aname').value.trim();if(nm)h.name=nm.slice(0,80);h.addr=$('#aaddr').value.trim().slice(0,120);h.city=$('#acity').value.trim().slice(0,40);h.phone=$('#aphone').value.trim().slice(0,30);
  h.floors=linesOf($('#afloors').value).slice(0,40).map(([a,b])=>[a.slice(0,40),b.slice(0,160)]);
  h.depts=linesOf($('#adepts').value).slice(0,30).map(([a,b])=>[a.slice(0,60),b.slice(0,80)]);

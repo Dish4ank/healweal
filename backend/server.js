@@ -229,7 +229,7 @@ function who(req) {
   if (!t) return { role: 'public' };
   try {
     const p = jwt.verify(t, JWT_SECRET);
-    if (p.typ === 'staff') return { role: p.role === 'admin' ? 'admin' : 'staff', user: p.sub };
+    if (p.typ === 'staff') return { role: p.role === 'admin' ? 'admin' : 'staff', user: p.sub, h: p.role === 'admin' ? '' : (p.h || '') };
     if (p.typ === 'patient') return { role: 'patient', mobile: p.sub };
   } catch {}
   return { role: 'public', bad: true };
@@ -292,6 +292,8 @@ app.put('/api/doc/:col/:id', writeLimiter, async (req, res) => {
   if (req.query.create === '1' && exists) return res.status(409).json({ ok: false, error: 'Already taken.' });
   let body = d;
   if (isStaff(w)) {
+    // Staff tied to one hospital may change only that hospital's details.
+    if (c === 'hosp' && w.h && id !== w.h) return res.status(403).json({ ok: false, error: 'You can edit only your own hospital.' });
     // A new transfer needs the patient's OTP consent token for that mobile.
     if (c === 'transfers' && !exists) {
       let ok = false;
@@ -312,6 +314,7 @@ app.delete('/api/doc/:col/:id', writeLimiter, async (req, res) => {
   if (!COLS.includes(c) || !ID_RE.test(id)) return res.status(400).json({ ok: false, error: 'Bad request.' });
   const cur = db.get(c, id);
   if (!isStaff(w) && !(w.role === 'patient' && c === 'appts' && cur && cur.mob === w.mobile)) return res.status(403).json({ ok: false, error: 'Only hospital staff can delete this.' });
+  if (c === 'hosp' && w.role !== 'admin') return res.status(403).json({ ok: false, error: 'Only an admin can remove a hospital.' });
   try { await db.del(c, id); if (c === 'photos') await db.del('_img', id); res.json({ ok: true }); }
   catch (e) { console.error('Delete failed:', e.message); res.status(500).json({ ok: false, error: 'Could not delete. Try again.' }); }
 });
@@ -327,6 +330,7 @@ app.post('/api/photo', writeLimiter, async (req, res) => {
   if (Buffer.byteLength(m[2], 'base64') > 2.5e6) return res.status(413).json({ ok: false, error: 'Photo is too large.' });
   const h = str(b.h, 60);
   if (!db.get('hosp', h)) return res.status(400).json({ ok: false, error: 'Unknown hospital.' });
+  if (w.h && h !== w.h) return res.status(403).json({ ok: false, error: 'You can add photos only for your own hospital.' });
   const id = 'P' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(3).toString('hex').toUpperCase();
   const meta = { h, kind: KINDS.includes(b.kind) ? b.kind : 'other', cap: str(b.cap, 120), ts: Date.now() };
   try {
@@ -364,7 +368,7 @@ app.post('/api/staff/login', loginLimiter, async (req, res) => {
   const rec = USER_RE.test(user) && db.get('_users', user);
   const ok = typeof pass === 'string' && pass.length <= 200 && (await checkPass(pass, rec ? rec.hash : 'aa:' + '0'.repeat(128)));
   if (!rec || !ok) return res.status(401).json({ ok: false, error: 'Wrong username or password.' });
-  const token = jwt.sign({ sub: user, typ: 'staff', role: rec.role }, JWT_SECRET, { expiresIn: '12h' });
+  const token = jwt.sign({ sub: user, typ: 'staff', role: rec.role, h: rec.h || '' }, JWT_SECRET, { expiresIn: '12h' });
   res.json({ ok: true, token, role: rec.role, name: rec.name || user, h: rec.h || '' });
 });
 
