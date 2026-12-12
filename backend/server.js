@@ -291,6 +291,57 @@ function patientDoc(w, c, id, d) {
   return null;
 }
 
+// ---------------- Change history ----------------
+// Every change made by hospital staff is written to a private log that admins (and that hospital's own staff) can read.
+const FIELD = { name: 'name', addr: 'address', city: 'city', phone: 'phone', beds: 'bed counts', rates: 'room charges', fac: 'facilities', about: 'about text', floors: 'building structure', depts: 'departments', prices: 'price list', blood: 'blood bank stock', bm: 'bed status' };
+const rs = n => '₹' + Math.round(+n || 0).toLocaleString('en-IN');
+const WARD = { general: 'General ward', special: 'Special room', icu: 'ICU', vent: 'Ventilator' };
+function describe(c, old, d, del) {
+  if (del) return { hosp: 'Removed hospital ' + ((old && old.name) || ''), docs: 'Removed doctor ' + ((old && old.name) || ''), photos: 'Removed a photo', appts: 'Cancelled an appointment' }[c] || 'Removed an item from ' + c;
+  if (c === 'hosp') {
+    if (!old) return 'Added hospital ' + (d.name || '');
+    const ch = Object.keys(FIELD).filter(k => JSON.stringify(old[k] ?? null) !== JSON.stringify(d[k] ?? null)).map(k => FIELD[k]);
+    if (!ch.length) return '';
+    if (ch.length === 1 && ch[0] === 'bed status') return '';
+    return 'Changed hospital details: ' + ch.join(', ');
+  }
+  if (c === 'docs') return (old ? 'Edited doctor ' : 'Added doctor ') + (d.name || '');
+  if (c === 'records') { if (old) return 'Edited record: ' + (d.title || ''); return d.type === 'bill' ? 'Added bill: ' + (d.title || '') + ' ' + rs(d.amount) + ' (+91 ' + d.mob + ')' : 'Added to health file of +91 ' + d.mob + ': ' + (d.title || ''); }
+  if (c === 'adm') {
+    if (!old) return 'Admitted ' + d.name + ' to ' + (WARD[d.ward] || d.ward) + ', bed ' + d.bed;
+    if (old.status === 'in' && d.status === 'out') return 'Discharged ' + d.name + ', bill ' + rs(d.bill && d.bill.total) + ', paid ' + rs(d.bill && d.bill.paid);
+    if (old.bill && d.bill && d.bill.paid !== old.bill.paid) return 'Recorded payment from ' + d.name + ': ' + rs(d.bill.paid - old.bill.paid);
+    return 'Updated admission of ' + d.name;
+  }
+  if (c === 'breq') return old && old.status !== d.status ? 'Blood request ' + d.group + ' x' + d.units + ' for ' + d.name + ': ' + ({ ok: 'accepted', done: 'blood issued', no: 'not available' }[d.status] || d.status) : '';
+  if (c === 'labs') return old ? 'Lab ' + (d.test || '') + ' for ' + (d.name || '') + ': ' + d.status : 'Ordered lab test ' + (d.test || '') + ' for ' + (d.name || '');
+  if (c === 'rx') return old ? 'Updated prescription for +91 ' + d.mob : 'Wrote a prescription for +91 ' + d.mob;
+  if (c === 'transfers') return old ? 'Transfer of +91 ' + d.mob + ': ' + d.status : 'Sent a transfer request for +91 ' + d.mob;
+  if (c === 'stock') return 'Updated medicine stock';
+  if (c === 'patients') return old ? 'Edited patient profile +91 ' + id_(d) : '';
+  if (c === 'appts') return old ? 'Updated an appointment' : 'Booked an appointment for ' + (d.name || '');
+  return '';
+}
+const id_ = d => d.mob || '';
+async function audit(w, c, id, old, d, del) {
+  try {
+    if (!isStaff(w)) return;
+    const text = describe(c, old, d, del);
+    if (!text) return;
+    const src = d || old || {}, h = c === 'hosp' ? id : (src.h || src.hosp || (c === 'stock' ? id : '') || w.h || '');
+    const u = db.get('_users', w.user) || {};
+    const lid = Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase();
+    await db.put('_log', lid, { ts: new Date().toISOString(), user: w.user, who: u.name || w.user, h, col: c, text: str(text, 300) });
+  } catch (e) { console.error('Log failed:', e.message); }
+}
+app.get('/api/staff/log', (req, res) => {
+  const w = who(req);
+  if (!isStaff(w)) return res.status(401).json({ ok: false, error: 'Please log in first.' });
+  const hq = w.h || str(req.query.h, 60);
+  const L = db.all('_log').map(x => ({ id: x.id, ...x.data })).filter(x => !hq || x.h === hq).sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, Math.min(500, +req.query.limit || 200));
+  res.json({ ok: true, log: L });
+});
+
 app.put('/api/doc/:col/:id', writeLimiter, async (req, res) => {
   const w = who(req), { col: c, id } = req.params, d = req.body && req.body.data;
   if (!COLS.includes(c) || !ID_RE.test(id) || !d || typeof d !== 'object' || Array.isArray(d)) return res.status(400).json({ ok: false, error: 'Bad request.' });
@@ -311,7 +362,8 @@ app.put('/api/doc/:col/:id', writeLimiter, async (req, res) => {
     body = patientDoc(w, c, id, d);
     if (!body) return res.status(403).json({ ok: false, error: 'Only hospital staff can change this.' });
   } else return res.status(401).json({ ok: false, error: 'Please log in first.' });
-  try { await db.put(c, id, body); res.json({ ok: true }); }
+  const before = db.get(c, id);
+  try { await db.put(c, id, body); res.json({ ok: true }); audit(w, c, id, before, body, false); }
   catch (e) { console.error('Write failed:', e.message); res.status(500).json({ ok: false, error: 'Could not save. Try again.' }); }
 });
 
@@ -321,7 +373,7 @@ app.delete('/api/doc/:col/:id', writeLimiter, async (req, res) => {
   const cur = db.get(c, id);
   if (!isStaff(w) && !(w.role === 'patient' && c === 'appts' && cur && cur.mob === w.mobile)) return res.status(403).json({ ok: false, error: 'Only hospital staff can delete this.' });
   if (c === 'hosp' && w.role !== 'admin') return res.status(403).json({ ok: false, error: 'Only an admin can remove a hospital.' });
-  try { await db.del(c, id); if (c === 'photos') await db.del('_img', id); res.json({ ok: true }); }
+  try { await db.del(c, id); if (c === 'photos') await db.del('_img', id); res.json({ ok: true }); audit(w, c, id, cur, null, true); }
   catch (e) { console.error('Delete failed:', e.message); res.status(500).json({ ok: false, error: 'Could not delete. Try again.' }); }
 });
 
@@ -343,6 +395,7 @@ app.post('/api/photo', writeLimiter, async (req, res) => {
     await db.put('_img', id, { type: m[1], b64: m[2] });
     await db.put('photos', id, meta);
     res.json({ ok: true, id, meta });
+    audit(w, 'photos', id, null, meta, false);
   } catch (e) { console.error('Photo save failed:', e.message); res.status(500).json({ ok: false, error: 'Could not save the photo.' }); }
 });
 app.get('/api/photo/:id', (req, res) => {
@@ -376,6 +429,7 @@ app.post('/api/staff/login', loginLimiter, async (req, res) => {
   if (!rec || !ok) return res.status(401).json({ ok: false, error: 'Wrong username or password.' });
   const token = jwt.sign({ sub: user, typ: 'staff', role: rec.role, h: rec.h || '' }, JWT_SECRET, { expiresIn: '12h' });
   res.json({ ok: true, token, role: rec.role, name: rec.name || user, h: rec.h || '' });
+  db.put('_log', Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase(), { ts: new Date().toISOString(), user, who: rec.name || user, h: rec.h || '', col: 'login', text: 'Logged in' }).catch(() => {});
 });
 
 const requireAdmin = (req, res, next) => (who(req).role === 'admin' ? next() : res.status(403).json({ ok: false, error: 'Only an admin can manage staff accounts.' }));

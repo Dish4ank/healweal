@@ -483,6 +483,9 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <label for="pc">Caption (optional)</label><input id="pc" maxlength="120" placeholder="Special room with attached bathroom">
 <label for="pfile">Choose photos (you can pick several)</label><input id="pfile" type="file" accept="image/*" multiple required>
 <button class="btn" type="submit">Upload photos</button></form><div id="pmsg"></div><div class="pgrid" id="plist"></div></div>
+<div class="panel" id="lgpanel" hidden style="margin-top:18px"><h3>Change history</h3><p class="muted" style="margin-top:0">Every change made by hospital staff, newest first: who did it, when, and what changed.</p>
+<div class="row"><div><label for="lgh">Hospital</label><select id="lgh"></select></div><div style="align-self:end"><button class="btn ghost" type="button" id="lgr">Refresh</button></div></div>
+<ul class="list" id="lgl"></ul></div>
 <div class="panel" id="upanel" hidden style="margin-top:18px"><h3>Staff accounts</h3><p class="muted" style="margin-top:0">Give each person their own login. Admins can also add and remove accounts.</p><ul class="list" id="ulist"></ul>
 <form id="uf"><div class="row"><div><label for="uu">Username</label><input id="uu" required autocapitalize="none" pattern="[a-z0-9._\-]{3,30}" placeholder="seva.reception"></div><div><label for="un">Full name</label><input id="un" placeholder="Reception, Seva City"></div></div>
 <div class="row"><div><label for="upw">Password (10+ characters)</label><input id="upw" type="password" minlength="10" required autocomplete="new-password"></div><div><label for="ur">Role</label><select id="ur"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div>
@@ -765,7 +768,11 @@ function gate(){
  if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh','#brqh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
  const mh=myH();$('#tadmin').textContent=mh?'My hospital':'Admin';$('#hfpanel').hidden=!!mh;$('#adel').hidden=!!mh;$('#addh').hidden=!!mh;
  ['#ahosp','#ph'].forEach(s=>{$(s).disabled=!!mh;if(mh&&S.hosp.some(h=>h.id===mh))$(s).value=mh});
+ $('#lgpanel').hidden=!(SERVER&&staff);if(!$('#lgpanel').hidden){const v=$('#lgh').value;$('#lgh').innerHTML=(mh?'':'<option value="">All hospitals</option>')+S.hosp.filter(h=>!mh||h.id===mh).map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');if(v)$('#lgh').value=v;$('#lgh').disabled=!!mh;changeLog()}
  $('#upanel').hidden=!(SERVER&&staff&&staff.role==='admin');if(!$('#upanel').hidden)users()}
+async function changeLog(){if(!SERVER||!staff)return;const hq=myH()||$('#lgh').value;const j=await srv('GET','/api/staff/log'+(hq?'?h='+encodeURIComponent(hq):'')).catch(()=>({}));
+ if(!j.ok){$('#lgl').innerHTML='<li class="muted">Could not load the history.</li>';return}
+ $('#lgl').innerHTML=j.log.map(x=>{const d=new Date(x.ts);return `<li><b>${esc(x.text)}</b><br><span class="muted">${d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} ${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} · by ${esc(x.who)}${x.h?' · '+esc(H(x.h).name||x.h):''}</span></li>`}).join('')||'<li class="muted">No changes yet.</li>'}
 async function users(){const j=await srv('GET','/api/staff/users').catch(()=>({}));if(!j.ok)return;
  $('#ulist').innerHTML=j.users.map(u=>`<li><b>${esc(u.user)}</b> <span class="tag ${u.role==='admin'?'b':''}">${u.role==='admin'?'Admin':'Staff'}</span> <span class="muted">${esc(u.name)}${u.h?' · '+esc(H(u.h).name):''}</span> ${u.user===staff.user?'':`<button class="chip sm" data-udel="${esc(u.user)}">Remove</button>`}</li>`).join('')}
 const editing=()=>{const a=document.activeElement;return a&&a.matches('input,select,textarea')&&!a.closest('#ov')};
@@ -1188,6 +1195,7 @@ $('#brql').addEventListener('click',e=>{const b=e.target.closest('[data-brok],[d
  else if(b.dataset.brno){r.status='no';toast('Marked not available. Call the patient to guide them.')}
  else{r.status='done';S.records.push({id:nid('E'),mob:r.mob,hosp:r.hosp,date:today(),type:'admission',title:'Blood issued: '+r.units+' unit'+(r.units>1?'s':'')+' of '+r.group,detail:r.reason||''});toast('Blood issued')}
  save();breqPanel();bloodUI()});
+$('#lgh').addEventListener('change',changeLog);$('#lgr').addEventListener('click',changeLog);
 $('#bgsel').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b)return;bgPick=b.dataset.bg;bloodUI()});
 $('#bmh').addEventListener('change',()=>{selBed=0;bedMgr()});$('#bmw').addEventListener('change',()=>{selBed=0;bedMgr()});
 $('#bmgrid').addEventListener('click',e=>{const b=e.target.closest('[data-bed]');if(!b)return;selBed=+b.dataset.bed;$$('#bmgrid .bt').forEach(x=>x.setAttribute('aria-pressed',x===b));bedPanel();$('#bmp').scrollIntoView({behavior:'smooth',block:'nearest'})});
@@ -1303,7 +1311,7 @@ $('#tlist').addEventListener('click',e=>{
  save();transfers();board();stats();aov();admin();bedMgr();toast('Patient accepted.'+note)});
 /* admin */
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
- $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm','blood'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.t==='blood')breqPanel();if(b.dataset.edit){admin();setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(b.dataset.t==='bed')bedMgr()});
+ $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm','blood'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.t==='admin')changeLog();if(b.dataset.t==='blood')breqPanel();if(b.dataset.edit){admin();setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(b.dataset.t==='bed')bedMgr()});
 $('#ahosp').addEventListener('change',admin);
 $('#asave').addEventListener('click',()=>{const h=H(myH()||$('#ahosp').value);if(!h.id)return;if(!canEdit(h.id)){toast('You can edit only your own hospital.');return}let bad=false;
  const nm=$('#aname').value.trim();if(nm)h.name=nm.slice(0,80);h.addr=$('#aaddr').value.trim().slice(0,120);h.city=$('#acity').value.trim().slice(0,40);h.phone=$('#aphone').value.trim().slice(0,30);
