@@ -138,6 +138,18 @@ td.n{text-align:right;white-space:nowrap}
 .bhead{display:flex;gap:14px;align-items:center;padding-bottom:12px;margin-bottom:10px;border-bottom:2px solid var(--royal)}.bhead img{width:120px;height:auto;flex:none;background:#fff;border-radius:10px;padding:4px}.bhead b{display:block;font:700 19px Poppins,sans-serif}.bhead span{display:block;font-size:14px;color:var(--soft)}.bhead small{display:block;font-size:12px;color:var(--royal);font-weight:600;margin-top:2px}
 .bstat{margin:0 0 8px;font-size:13px;color:var(--soft)}.bstat.run{color:var(--royal);font-weight:600}
 @media print{#dlg{color:#000;background:#fff}.bhead span,.bstat{color:#333}}
+.bgchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bbh{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.bbh h3{margin:0;font-size:18px}.bbh .muted{font-size:13px}
+.bgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:10px 0}
+.bgrid div{border-radius:10px;padding:8px 2px;text-align:center;background:color-mix(in srgb,var(--free) 14%,var(--card));border:1.5px solid var(--free)}
+.bgrid div b{display:block;font:700 15px Poppins,sans-serif}.bgrid div span{font-size:12px}
+.bgrid div.lo{background:color-mix(in srgb,#f5a524 20%,var(--card));border-color:#f5a524}
+.bgrid div.no{background:color-mix(in srgb,var(--red) 12%,var(--card));border-color:var(--red);color:var(--red)}
+.bgrid div.sel{outline:3px solid var(--royal);outline-offset:1px}
+.bsum{font-size:16px;margin:4px 0 0}
+.btab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}.btab label{margin:0;font-size:14px}.btab input{margin-top:2px}
+@media(max-width:600px){.bgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.btab{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{body *{visibility:hidden}#dlg,#dlg *{visibility:visible}#dlg{position:absolute;inset:0 auto auto 0;width:100%;max-width:none;border:0;box-shadow:none;margin:0}#dlg .noprint,#dlgclose{display:none}}
 @media(max-width:600px){.cbar{grid-template-columns:90px minmax(0,1fr) auto}}
 .ward.icu .cells i.f,.ward.vent .cells i.f{animation:bp 2.4s ease-in-out infinite}
@@ -265,7 +277,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 
 <nav><div class="wrap">
 <a class="logo" href="#home"><img src="logo-icon.png" alt="" width="46" height="40"><span>Heal<b>Weal</b></span></a>
-<div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Hospital login</a></div>
+<div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#blood">Blood bank</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Hospital login</a></div>
 <a class="em" href="tel:108">SOS 108</a>
 </div></nav>
 <div id="dbst" class="dbst" role="status">Demo mode: data is saved on this device only</div>
@@ -275,7 +287,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <p class="slogan">Heal Better, Live Wealthier</p>
 <h1>Your health file follows you to every hospital</h1>
 <p class="lead">Live beds across the HealWeal network, the right specialist in two taps, and a patient record that moves with you when you change hospitals, unlocked only by your OTP.</p>
-<div class="cta"><a class="btn lite" href="#doctors">Book a doctor</a><a class="btn glass" href="#portal">My records</a><a class="btn glass" href="#transfer">Transfer a patient</a><a class="btn glass" href="#staff" id="forh">🏥 For hospitals: edit your details</a></div>
+<div class="cta"><a class="btn lite" href="#doctors">Book a doctor</a><a class="btn glass" href="#portal">My records</a><a class="btn glass" href="#transfer">Transfer a patient</a></div>
 </div>
 <div class="mon" aria-label="Live network monitor">
 <div class="monh"><span class="dot"></span>Live network monitor<span id="clock"></span></div>
@@ -339,6 +351,14 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 </div>
 </div>
 <div class="panel" id="record"></div>
+</div></section>
+
+<section class="band zone" id="blood"><div class="wrap">
+<h2>Blood bank</h2>
+<p class="muted">See which HealWeal hospital has your blood group right now. Choose a group to find the nearest stock. Units change fast, so call the hospital before you go.</p>
+<div class="bgchips picker" id="bgsel" role="group" aria-label="Blood group"></div>
+<p class="bsum" id="bsum" aria-live="polite"></p>
+<div id="bblist"></div>
 </div></section>
 
 <section class="band" id="care"><div class="wrap">
@@ -410,6 +430,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>Ward</th><th>Total beds</th><th>In use</th><th>₹/day</th><th>Free</th></tr></thead><tbody id="abeds"></tbody></table></div>
 <p class="muted" style="margin:4px 0 0">"In use" changes by itself when patients are admitted or discharged in the Bed manager.</p>
 <label>Facilities</label><div class="checks" id="afac"></div>
+<label>Blood bank: units available now</label><div class="btab" id="ablood"></div><p class="muted" style="margin:4px 0 0">Leave all at 0 if this hospital has no blood bank.</p>
 <label for="aabout">About and structure</label><textarea id="aabout" placeholder="Floors, departments on each floor, special features"></textarea>
 <label for="afloors">Building structure (one floor per line: floor - what is there)</label><textarea id="afloors" rows="5" placeholder="Ground floor - Emergency, reception, pharmacy&#10;1st floor - OPD and laboratory&#10;2nd floor - General wards&#10;3rd floor - ICU and operation theatre"></textarea>
 <label for="adepts">Departments (one per line: name - short note)</label><textarea id="adepts" placeholder="Cardiology - Heart care, cath lab&#10;Maternity - Labour room, NICU"></textarea>
@@ -597,9 +618,9 @@ const mkStock=qs=>Object.fromEntries(Object.keys(MEDS).map((m,i)=>[m,[qs[i],MEDS
 const SLOTS=['10:00','10:30','11:00','11:30','12:00','16:00','16:30','17:00','17:30'];
 const seed={
  hosp:[
-  {id:'h1',floors:[["Ground floor", "Emergency and trauma, reception, pharmacy, ambulance bay"], ["1st floor", "OPD clinics, laboratory, X-ray and CT scan"], ["2nd floor", "General wards"], ["3rd floor", "Special and private rooms"], ["4th floor", "ICU, ventilator beds and 2 operation theatres"]],name:'Seva City Hospital',addr:'Ashram Road, Navrangpura',city:'Ahmedabad',phone:'079 555 0141',rates:{general:900,special:2800,icu:6500,vent:9500},fac:['emergency','ambulance','bloodbank','mri','ct','xray','cathlab','ot','pharmacy','lab','insurance','parking'],beds:{general:[60,47],special:[20,15],icu:[16,14],vent:[8,6]}},
-  {id:'h2',floors:[["Ground floor", "Emergency, reception, pharmacy, blood bank"], ["1st floor", "OPD, laboratory, MRI and ultrasound"], ["2nd floor", "General wards and maternity ward"], ["3rd floor", "Special rooms, ICU and operation theatre"]],name:'Jeevandhara Multispeciality',addr:'Kalawad Road',city:'Rajkot',phone:'0281 555 0122',rates:{general:700,special:2200,icu:5500,vent:8500},fac:['emergency','ambulance','xray','ct','dialysis','nicu','ot','pharmacy','lab','canteen'],beds:{general:[48,30],special:[16,9],icu:[12,12],vent:[6,4]}},
-  {id:'h3',floors:[["Ground floor", "Emergency, reception, pharmacy, dialysis unit"], ["1st floor", "OPD, laboratory, X-ray"], ["2nd floor", "General wards"], ["3rd floor", "Special rooms and NICU"], ["4th floor", "ICU and ventilator beds"], ["5th floor", "Operation theatres and recovery"]],name:'Arogya Mission Hospital',addr:'Ring Road, Majura Gate',city:'Surat',phone:'0261 555 0163',rates:{general:600,special:2000,icu:5000,vent:8000},fac:['emergency','ambulance','bloodbank','mri','ct','xray','dialysis','cathlab','nicu','ot','pharmacy','lab','insurance','canteen','parking'],beds:{general:[72,66],special:[24,20],icu:[20,15],vent:[10,9]}}],
+  {id:'h1',blood:{"A+": 14, "A-": 3, "B+": 18, "B-": 2, "O+": 22, "O-": 4, "AB+": 6, "AB-": 0},floors:[["Ground floor", "Emergency and trauma, reception, pharmacy, ambulance bay"], ["1st floor", "OPD clinics, laboratory, X-ray and CT scan"], ["2nd floor", "General wards"], ["3rd floor", "Special and private rooms"], ["4th floor", "ICU, ventilator beds and 2 operation theatres"]],name:'Seva City Hospital',addr:'Ashram Road, Navrangpura',city:'Ahmedabad',phone:'079 555 0141',rates:{general:900,special:2800,icu:6500,vent:9500},fac:['emergency','ambulance','bloodbank','mri','ct','xray','cathlab','ot','pharmacy','lab','insurance','parking'],beds:{general:[60,47],special:[20,15],icu:[16,14],vent:[8,6]}},
+  {id:'h2',blood:{"A+": 8, "A-": 0, "B+": 11, "B-": 1, "O+": 9, "O-": 2, "AB+": 3, "AB-": 1},floors:[["Ground floor", "Emergency, reception, pharmacy, blood bank"], ["1st floor", "OPD, laboratory, MRI and ultrasound"], ["2nd floor", "General wards and maternity ward"], ["3rd floor", "Special rooms, ICU and operation theatre"]],name:'Jeevandhara Multispeciality',addr:'Kalawad Road',city:'Rajkot',phone:'0281 555 0122',rates:{general:700,special:2200,icu:5500,vent:8500},fac:['bloodbank','emergency','ambulance','xray','ct','dialysis','nicu','ot','pharmacy','lab','canteen'],beds:{general:[48,30],special:[16,9],icu:[12,12],vent:[6,4]}},
+  {id:'h3',blood:{"A+": 10, "A-": 2, "B+": 7, "B-": 0, "O+": 15, "O-": 0, "AB+": 4, "AB-": 2},floors:[["Ground floor", "Emergency, reception, pharmacy, dialysis unit"], ["1st floor", "OPD, laboratory, X-ray"], ["2nd floor", "General wards"], ["3rd floor", "Special rooms and NICU"], ["4th floor", "ICU and ventilator beds"], ["5th floor", "Operation theatres and recovery"]],name:'Arogya Mission Hospital',addr:'Ring Road, Majura Gate',city:'Surat',phone:'0261 555 0163',rates:{general:600,special:2000,icu:5000,vent:8000},fac:['emergency','ambulance','bloodbank','mri','ct','xray','dialysis','cathlab','nicu','ot','pharmacy','lab','insurance','canteen','parking'],beds:{general:[72,66],special:[24,20],icu:[20,15],vent:[10,9]}}],
  docs:[
   {id:'d1',name:'Dr. Anil Mehta',q:'MD (Medicine)',dis:['fever','sugar'],h:'h1',t:'Mon–Sat, 10–1'},
   {id:'d2',name:'Dr. Kavita Shah',q:'DM (Cardiology)',dis:['heart'],h:'h1',t:'Mon–Fri, 4–7'},
@@ -713,7 +734,7 @@ function goServer(){
  $('#reset').hidden=true;$('#aboutdata').textContent='Hospitals, doctors, patient files and transfers are kept in one HealWeal database on this server. Everyone sees beds, doctors and medicines. A patient sees only their own file, after OTP. Hospital staff log in to see and change everything.';
  dbst('Connecting to the HealWeal server…');gate();all();poll()}
 const myH=()=>staff&&staff.role!=='admin'&&staff.h?staff.h:'';
-const canEdit=id=>!SERVER||(staff&&(staff.role==='admin'||!staff.h||staff.h===id));
+const canEdit=id=>SERVER?!!(staff&&(staff.role==='admin'||!staff.h||staff.h===id)):!!(document.getElementById('staffwrap')&&!document.getElementById('staffwrap').hidden);
 let pendEdit='';function openEdit(id){if(SERVER&&!staff){pendEdit=id;$('#slnote').hidden=false;$('#slnote').textContent='Log in with your hospital account to edit '+H(id).name+'. The edit form opens right after login.';$('#staff').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#su').focus({preventScroll:true}),600);return}
  if(!canEdit(id)){toast('You can edit only your own hospital.');return}
  $('#ahosp').value=id;admin();$$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c.id==='tedit'));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!=='admin');
@@ -837,7 +858,7 @@ function board(){
  <div class="minis">${WARDS.map(([k,n])=>{const f=h.beds[k][0]-h.beds[k][1];return `<div><b class="${f>0?'':'full'}">${f}</b><span>${n} free</span><em>${rupee(RT(h,k))}/day</em></div>`}).join('')}</div>
  ${h.about?`<p class="about">${esc(h.about)}</p>`:''}
  ${(h.fac||[]).length?`<div class="facs">${h.fac.map(f=>`<span>${esc(FN(f))}</span>`).join('')}</div>`:''}
- <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call hospital</a>`:''} ${canEdit(h.id)?`<button class="btn ghost dir" type="button" data-edith="${esc(h.id)}">Edit details</button>`:(SERVER&&!staff?`<button class="btn ghost dir" type="button" data-edith="${esc(h.id)}">Is this your hospital? Edit details</button>`:'')}</div>`;
+ <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call hospital</a>`:''} ${canEdit(h.id)?`<button class="btn ghost dir" type="button" data-edith="${esc(h.id)}">Edit details</button>`:''}</div>`;
  const ph=photosOf(h.id);
  {const F=h.floors||[];$('#bld').hidden=!F.length;$('#bld').innerHTML=F.length?`<h3>Building structure</h3><p>${esc(h.name)} · ${F.length} floor${F.length>1?'s':''}. Top floor is at the top.</p><div class="tower" role="list">${F.slice().reverse().map(([a,b])=>`<div class="flr${/ground|emergency/i.test(a)?' g':''}" role="listitem"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}<div class="ground" aria-hidden="true"></div></div>`:''}
  $('#gal').innerHTML=ph.length?ph.map(p=>`<button class="gfig" type="button" data-photo="${esc(p.id)}"><img src="${esc(psrc(p))}" alt="${esc(PKN(p.kind)+(p.cap?': '+p.cap:''))}" loading="lazy"><span><b>${esc(PKN(p.kind))}</b>${esc(p.cap||'')}</span></button>`).join(''):`<div class="empty">No photos of ${esc(h.name)} yet. Hospital staff can add building and room photos in Staff → Admin → Hospital photos.</div>`;
@@ -915,6 +936,7 @@ function admin(){
  const fv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||''};fv('#aname',h.name);fv('#aaddr',h.addr);fv('#acity',h.city);fv('#aphone',h.phone);fv('#afloors',(h.floors||[]).map(d=>d[0]+(d[1]?' - '+d[1]:'')).join('\n'));fv('#adepts',(h.depts||[]).map(d=>d[0]+(d[1]?' - '+d[1]:'')).join('\n'));fv('#aprices',(h.prices||[]).map(d=>d[0]+' - '+d[1]).join('\n'));
  $('#abeds').innerHTML=WARDS.map(([k,n])=>{const[t,o]=h.beds[k];return `<tr><td>${n}</td><td><input type="number" min="0" max="200" id="t-${k}" value="${t}" aria-label="${n} total"></td><td class="n">${o}</td><td><input type="number" min="0" id="r-${k}" value="${RT(h,k)}" aria-label="${n} charge per day"></td><td class="n">${t-o}</td></tr>`}).join('');
  $$('#afac input').forEach(i=>i.checked=(h.fac||[]).includes(i.value));
+ if(!$('#ablood').contains(document.activeElement))$('#ablood').innerHTML=BG.map((g,j)=>`<label>${g}<input type="number" min="0" max="999" id="bl${j}" value="${+(h.blood||{})[g]||0}" aria-label="${g} units"></label>`).join('');
  if(document.activeElement!==$('#aabout'))$('#aabout').value=h.about||'';
  plist();
 }
@@ -1028,7 +1050,20 @@ function transfers(){
  $('#tlist').innerHTML=list.map(t=>{const p=S.patients[t.mob]||{};return `<li><b>${esc(p.name||'Patient')}</b> <span class="tag ${t.status==='pending'?'r':'g'}">${t.status==='pending'?'Waiting':'Admitted'}</span><br><span class="muted">From ${esc(H(t.from).name)} · ${fmtDate(t.date)} · +91 ${esc(t.mob)}</span><p style="margin:4px 0">${esc(t.reason)}</p>${p.allergies?`<span class="tag r">Allergy: ${esc(p.allergies)}</span><br>`:''}<button class="chip sm" data-file="${esc(t.mob)}">Open full file</button> ${t.status==='pending'?`<button class="chip sm" data-admit="${esc(t.id)}">Accept and admit</button>`:''}</li>`}).join('')||'<li class="muted">No transfers to this hospital.</li>';
 }
 function deskPreview(){const m=$('#rmob').value.trim();$('#rprev').innerHTML=/^[6-9]\d{9}$/.test(m)?patientFile(m):'<p class="muted">Type a patient mobile to see their file. Existing patients fill in automatically.</p>'}
-function all(){fillSelects();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
+const BG=['A+','A-','B+','B-','O+','O-','AB+','AB-'];let bgPick='';
+const hasBB=h=>(h.fac||[]).includes('bloodbank')||Object.values(h.blood||{}).some(v=>v>0);
+function bloodUI(){
+ if(!$('#bgsel').children.length)$('#bgsel').innerHTML=['',...BG].map(g=>`<button class="chip" type="button" data-bg="${g}" aria-pressed="${g===bgPick}">${g||'All groups'}</button>`).join('');
+ $$('#bgsel [data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===bgPick));
+ let L=S.hosp.filter(hasBB);
+ if(bgPick)L=L.slice().sort((a,b)=>((b.blood||{})[bgPick]||0)-((a.blood||{})[bgPick]||0));
+ if(bgPick){const w=L.filter(h=>((h.blood||{})[bgPick]||0)>0),t=w.reduce((s,h)=>s+h.blood[bgPick],0);
+  $('#bsum').innerHTML=w.length?`<b>${bgPick}</b>: ${t} unit${t>1?'s':''} available at ${w.length} hospital${w.length>1?'s':''}.`:`<b>${bgPick}</b> is not available in any HealWeal hospital right now. Call 108 or the nearest government blood bank.`}
+ else $('#bsum').textContent=L.length?L.length+' HealWeal hospital'+(L.length>1?'s have':' has')+' a blood bank.':'';
+ $('#bblist').innerHTML=L.map(h=>{const b=h.blood||{};return `<div class="bbh"><h3>${esc(h.name)}</h3><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.bloodUpd?' · updated '+fmtDate(h.bloodUpd.slice(0,10))+' '+new Date(h.bloodUpd).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}</span>
+ <div class="bgrid">${BG.map(g=>{const v=+b[g]||0;return `<div class="${v===0?'no':v<5?'lo':''}${g===bgPick?' sel':''}" title="${g}: ${v} units"><b>${g}</b><span>${v?v+' unit'+(v>1?'s':''):'Out'}</span></div>`}).join('')}</div>
+ <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call blood bank</a>`:''}</div>`}).join('')||'<p class="muted">No hospital has added its blood bank yet.</p>'}
+function all(){fillSelects();bloodUI();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
 
 /* OTP engine: real SMS through the HealWeal server when available, on-screen SMS otherwise */
 const verified=new Set(),OTPS={},boxes=$$('#otpgrid input');
@@ -1108,6 +1143,7 @@ $('#pf').addEventListener('submit',async e=>{e.preventDefault();const h=$('#ph')
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;if(!confirm('Remove this photo?'))return;
  S.photos=S.photos.filter(p=>p.id!==b.dataset.pdel);save();plist();board();toast('Photo removed')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edith]');if(b)openEdit(b.dataset.edith)});
+$('#bgsel').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b)return;bgPick=b.dataset.bg;bloodUI()});
 $('#bmh').addEventListener('change',()=>{selBed=0;bedMgr()});$('#bmw').addEventListener('change',()=>{selBed=0;bedMgr()});
 $('#bmgrid').addEventListener('click',e=>{const b=e.target.closest('[data-bed]');if(!b)return;selBed=+b.dataset.bed;$$('#bmgrid .bt').forEach(x=>x.setAttribute('aria-pressed',x===b));bedPanel();$('#bmp').scrollIntoView({behavior:'smooth',block:'nearest'})});
 $('#bmlist').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;const[k,i]=b.dataset.goto.split('|');$('#bmw').value=k;selBed=+i;bedMgr();$('#bmp').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -1230,7 +1266,7 @@ $('#asave').addEventListener('click',()=>{const h=H(myH()||$('#ahosp').value);if
  h.depts=linesOf($('#adepts').value).slice(0,30).map(([a,b])=>[a.slice(0,60),b.slice(0,80)]);
  h.prices=linesOf($('#aprices').value).slice(0,40).map(([a,b])=>[a.slice(0,60),Math.max(0,+String(b).replace(/[^\d.]/g,'')||0)]).filter(x=>x[1]>0);
  WARDS.forEach(([k])=>{const t=Math.max(0,Math.min(200,+$('#t-'+k).value||0)),m=bview(h,k),used=Object.keys(m).map(Number).filter(i=>m[i]&&m[i].s!=='free');if(used.some(i=>i>t))bad=true;else if(t!==h.beds[k][0]){bmap(h,k);h.beds[k][0]=t;syncBeds(h,k)}});
- h.rates={};WARDS.forEach(([k])=>h.rates[k]=Math.max(0,+$('#r-'+k).value||0));h.fac=$$('#afac input:checked').map(i=>i.value);h.about=$('#aabout').value.trim().slice(0,1500);
+ h.rates={};WARDS.forEach(([k])=>h.rates[k]=Math.max(0,+$('#r-'+k).value||0));h.fac=$$('#afac input:checked').map(i=>i.value);{const nb={};BG.forEach((g,j)=>nb[g]=Math.max(0,Math.min(999,Math.round(+$('#bl'+j).value||0))));if(JSON.stringify(nb)!==JSON.stringify(h.blood||{})){h.blood=nb;h.bloodUpd=new Date().toISOString()}if(Object.values(nb).some(v=>v>0)&&!h.fac.includes('bloodbank'))h.fac.push('bloodbank')}h.about=$('#aabout').value.trim().slice(0,1500);
  const d=new Date();S.upd=d.toLocaleDateString('en-IN')+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
  save();fillSelects();picker();admin();board();stats();aov();$('#amsg').textContent=bad?'Some wards were not reduced: a bed above the new total is still in use. Discharge or move that patient first.':'Saved.';if(!bad)toast('Hospital details saved')});
 $('#adel').addEventListener('click',()=>{const h=H($('#ahosp').value);if(!h.id)return;

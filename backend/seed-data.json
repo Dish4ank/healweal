@@ -65,7 +65,18 @@
      "4th floor",
      "ICU, ventilator beds and 2 operation theatres"
     ]
-   ]
+   ],
+   "blood": {
+    "A+": 14,
+    "A-": 3,
+    "B+": 18,
+    "B-": 2,
+    "O+": 22,
+    "O-": 4,
+    "AB+": 6,
+    "AB-": 0
+   },
+   "bloodUpd": "2026-12-12T13:00:00.000Z"
   }
  },
  {
@@ -91,7 +102,8 @@
     "ot",
     "pharmacy",
     "lab",
-    "canteen"
+    "canteen",
+    "bloodbank"
    ],
    "beds": {
     "general": [
@@ -128,7 +140,18 @@
      "3rd floor",
      "Special rooms, ICU and operation theatre"
     ]
-   ]
+   ],
+   "blood": {
+    "A+": 8,
+    "A-": 0,
+    "B+": 11,
+    "B-": 1,
+    "O+": 9,
+    "O-": 2,
+    "AB+": 3,
+    "AB-": 1
+   },
+   "bloodUpd": "2026-12-12T13:00:00.000Z"
   }
  },
  {
@@ -204,7 +227,18 @@
      "5th floor",
      "Operation theatres and recovery"
     ]
-   ]
+   ],
+   "blood": {
+    "A+": 10,
+    "A-": 2,
+    "B+": 7,
+    "B-": 0,
+    "O+": 15,
+    "O-": 0,
+    "AB+": 4,
+    "AB-": 2
+   },
+   "bloodUpd": "2026-12-12T13:00:00.000Z"
   }
  },
  {
