@@ -135,6 +135,9 @@ td.n{text-align:right;white-space:nowrap}
 .bill{width:100%;border-collapse:collapse;margin:8px 0}.bill td{padding:6px 4px;border-bottom:1px solid var(--line)}.bill td:last-child{text-align:right;white-space:nowrap}.bill tr.tot td{font-weight:800;border-top:2px solid var(--ink);font-size:17px}
 .rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.rstats div{background:var(--zone);border-radius:12px;padding:10px 12px}.rstats b{display:block;font:700 22px Poppins,sans-serif}.rstats span{font-size:13px;color:var(--soft)}
 .cbar{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0;font-size:15px}.cbar i{display:block;height:12px;border-radius:6px;background:var(--royal);min-width:2px}
+.bhead{display:flex;gap:14px;align-items:center;padding-bottom:12px;margin-bottom:10px;border-bottom:2px solid var(--royal)}.bhead img{width:120px;height:auto;flex:none;background:#fff;border-radius:10px;padding:4px}.bhead b{display:block;font:700 19px Poppins,sans-serif}.bhead span{display:block;font-size:14px;color:var(--soft)}.bhead small{display:block;font-size:12px;color:var(--royal);font-weight:600;margin-top:2px}
+.bstat{margin:0 0 8px;font-size:13px;color:var(--soft)}.bstat.run{color:var(--royal);font-weight:600}
+@media print{#dlg{color:#000;background:#fff}.bhead span,.bstat{color:#333}}
 @media print{body *{visibility:hidden}#dlg,#dlg *{visibility:visible}#dlg{position:absolute;inset:0 auto auto 0;width:100%;max-width:none;border:0;box-shadow:none;margin:0}#dlg .noprint,#dlgclose{display:none}}
 @media(max-width:600px){.cbar{grid-template-columns:90px minmax(0,1fr) auto}}
 .ward.icu .cells i.f,.ward.vent .cells i.f{animation:bp 2.4s ease-in-out infinite}
@@ -469,6 +472,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <h3>Income by type</h3><div id="rcat"></div>
 <h3 style="margin-top:18px">By hospital</h3><div class="scroll"><table class="stack"><thead><tr><th>Hospital</th><th>Admissions</th><th>Billed</th><th>Collected</th><th>Due</th></tr></thead><tbody id="rhosp"></tbody></table></div>
 <h3 style="margin-top:18px">Patients with the highest bills</h3><div class="scroll"><table class="stack"><thead><tr><th>Patient</th><th>Bills</th><th>Total</th></tr></thead><tbody id="rtop"></tbody></table></div>
+<h3 style="margin-top:18px">Patient bills</h3><p class="muted" style="margin:0">Tap "Open bill" to see the full bill. It updates by itself when charges or payments change.</p><ul class="list" id="rbills"></ul>
 <h3 style="margin-top:18px">Unpaid discharge bills</h3><ul class="list" id="rdue"></ul>
 <button class="btn ghost" id="rcsv" type="button">Download bills (CSV)</button>
 </div>
@@ -976,13 +980,15 @@ function disPanel(a){const h=H(a.h),bl=billOf(a);
  <form id="disf"><div class="row"><div><label for="dpaid">Amount paid now (₹)</label><input id="dpaid" type="number" min="0" value="${bl.total}" required></div><div><label for="dmode">Paid by</label><select id="dmode"><option>Cash</option><option>UPI</option><option>Card</option><option>Insurance</option><option>Not paid yet</option></select></div></div>
  <label for="dnote">Discharge note</label><input id="dnote" maxlength="200" placeholder="Stable, review after 7 days">
  <button class="btn red" type="submit" data-id="${esc(a.id)}">Confirm discharge</button> <button class="chip sm" type="button" data-act="back">Back</button></form>`}
-function billHtml(a){const h=H(a.h),b=a.bill||billOf(a);const ex=a.bill?(a.bill.items||[]):billOf(a).ex.map(r=>[r.title,r.amount]);
- return `<p style="margin:0"><b>${esc(h.name)}</b><br><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.phone?' · '+esc(h.phone):''}</span></p>
+function billHtml(a){const h=H(a.h),b=a.bill||billOf(a);const ex=a.bill?(a.bill.items||[]):billOf(a).ex.map(r=>[r.title,r.amount]);const now=new Date();
+ return `<div class="bhead"><img src="logo-full.png" alt="HealWeal"><div><b>${esc(h.name)}</b><span>${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.phone?' · '+esc(h.phone):''}</span><small>A HealWeal hospital · Heal Better, Live Wealthier</small></div></div>
+ <p class="bstat ${a.status==='in'?'run':''}">${a.status==='in'?'Running bill: patient is still admitted. This bill updates by itself after every new charge.':'Final bill'} · ${now.toLocaleDateString('en-IN')} ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</p>
  <p>Bill no. <b>${esc(a.id)}</b><br>Patient: <b>${esc(a.name)}</b> · +91 ${esc(a.mob)}<br>${esc(WN(a.ward))}, bed ${a.bed} · ${fmtDate(a.in.slice(0,10))} to ${fmtDate((a.out||new Date().toISOString()).slice(0,10))}</p>
  <table class="bill"><tr><td>Room (${b.days} × ${rupee(a.rate)})</td><td>${rupee(b.room)}</td></tr>${ex.map(([t,v])=>`<tr><td>${esc(t)}</td><td>${rupee(v||0)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${rupee(b.total)}</td></tr>
  ${a.bill?`<tr><td>Paid (${esc(a.bill.mode)})</td><td>${rupee(a.bill.paid)}</td></tr><tr><td><b>Balance due</b></td><td><b>${rupee(a.bill.total-a.bill.paid)}</b></td></tr>`:''}</table>
  <p class="noprint"><button class="btn" type="button" onclick="window.print()">Print bill</button></p>`}
-function openBill(a){$('#dlgt').textContent='Hospital bill';$('#dlgb').innerHTML=billHtml(a);try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
+let billOpen=null;function refreshBill(){if(!billOpen||!$('#dlg').open||$('#dlgt').textContent!=='Hospital bill')return;const a=S.adm.find(x=>x.id===billOpen);if(a)$('#dlgb').innerHTML=billHtml(a)}
+function openBill(a){billOpen=a.id;$('#dlgt').textContent='Hospital bill';$('#dlgb').innerHTML=billHtml(a);try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
 function reports(){
  const hq=$('#rph').value||'all',f=$('#rfrom').value||'0000',t=$('#rto').value||'9999';
  const inH=id=>hq==='all'||id===hq,inD=d=>d>=f&&d<=t;
@@ -997,6 +1003,7 @@ function reports(){
  $('#rhosp').innerHTML=S.hosp.filter(h=>inH(h.id)).map(h=>{const hb=B.filter(r=>r.hosp===h.id).reduce((s,r)=>s+(+r.amount||0),0),hd=D2.filter(a=>a.h===h.id);return `<tr><td>${esc(h.name)}</td><td class="n">${A.filter(a=>a.h===h.id).length}</td><td class="n">${rupee(hb)}</td><td class="n">${rupee(hd.reduce((s,a)=>s+(+a.bill.paid||0),0))}</td><td class="n">${rupee(hd.reduce((s,a)=>s+Math.max(0,a.bill.total-a.bill.paid),0))}</td></tr>`}).join('');
  const per={};B.forEach(r=>{const x=per[r.mob]||(per[r.mob]={n:0,v:0});x.n++;x.v+=+r.amount||0});
  $('#rtop').innerHTML=Object.entries(per).sort((a,b)=>b[1].v-a[1].v).slice(0,10).map(([m,x])=>`<tr><td><b>${esc((S.patients[m]||{}).name||'Patient')}</b><br><span class="muted">+91 ${esc(m)}</span></td><td class="n">${x.n}</td><td class="n">${rupee(x.v)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No bills in this period.</td></tr>';
+ $('#rbills').innerHTML=S.adm.filter(a=>inH(a.h)&&(a.status==='in'||inD((a.out||a.in).slice(0,10)))).sort((x,y)=>(x.status==='in'?0:1)-(y.status==='in'?0:1)||(y.out||y.in).localeCompare(x.out||x.in)).slice(0,40).map(a=>{const b=a.bill||billOf(a);return `<li><b>${esc(a.name)}</b> <span class="tag ${a.status==='in'?'':'g'}">${a.status==='in'?'Admitted now':'Discharged'}</span> <b style="float:right">${rupee(b.total)}</b><br><span class="muted">${esc(H(a.h).name)} · ${esc(WN(a.ward))}, bed ${a.bed} · +91 ${esc(a.mob)}</span><br><button class="chip sm" type="button" data-bill="${esc(a.id)}">Open bill</button></li>`}).join('')||'<li class="muted">No admissions in this period.</li>';
  $('#rdue').innerHTML=S.adm.filter(a=>inH(a.h)&&a.bill&&a.bill.total>a.bill.paid).map(a=>`<li><b>${esc(a.name)}</b> <span class="tag r">${rupee(a.bill.total-a.bill.paid)} due</span><br><span class="muted">${esc(H(a.h).name)} · discharged ${fmtDate(a.out.slice(0,10))} · +91 ${esc(a.mob)}</span><br><button class="chip sm" type="button" data-bill="${esc(a.id)}">View bill</button> <button class="chip sm" type="button" data-pay="${esc(a.id)}">Record payment</button></li>`).join('')||'<li class="muted">No unpaid bills.</li>'}
 function patientExpense(){const m=$('#pexm').value.trim();if(!/^[6-9]\d{9}$/.test(m)){$('#pex').innerHTML='';return}
  const B=S.records.filter(r=>r.type==='bill'&&r.mob===m).sort((a,b)=>b.date.localeCompare(a.date)),tot=B.reduce((s,r)=>s+(+r.amount||0),0);
@@ -1013,7 +1020,7 @@ function transfers(){
  $('#tlist').innerHTML=list.map(t=>{const p=S.patients[t.mob]||{};return `<li><b>${esc(p.name||'Patient')}</b> <span class="tag ${t.status==='pending'?'r':'g'}">${t.status==='pending'?'Waiting':'Admitted'}</span><br><span class="muted">From ${esc(H(t.from).name)} · ${fmtDate(t.date)} · +91 ${esc(t.mob)}</span><p style="margin:4px 0">${esc(t.reason)}</p>${p.allergies?`<span class="tag r">Allergy: ${esc(p.allergies)}</span><br>`:''}<button class="chip sm" data-file="${esc(t.mob)}">Open full file</button> ${t.status==='pending'?`<button class="chip sm" data-admit="${esc(t.id)}">Accept and admit</button>`:''}</li>`}).join('')||'<li class="muted">No transfers to this hospital.</li>';
 }
 function deskPreview(){const m=$('#rmob').value.trim();$('#rprev').innerHTML=/^[6-9]\d{9}$/.test(m)?patientFile(m):'<p class="muted">Type a patient mobile to see their file. Existing patients fill in automatically.</p>'}
-function all(){fillSelects();bedMgr();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
+function all(){fillSelects();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
 
 /* OTP engine: real SMS through the HealWeal server when available, on-screen SMS otherwise */
 const verified=new Set(),OTPS={},boxes=$$('#otpgrid input');
@@ -1108,7 +1115,7 @@ $('#bmp').addEventListener('submit',e=>{e.preventDefault();const h=H($('#bmh').v
  if(e.target.id==='admf'){const mob=$('#admm').value.trim();if(S.adm.some(a=>a.mob===mob&&a.status==='in')){toast('This patient is already admitted.');return}
   const a=admit(h,k,i,{mob,name:$('#admn').value.trim(),doc:$('#admd').value,reason:$('#admr').value.trim()});save();bedMgr();board();stats();aov();toast(a.name+' admitted to bed '+i)}
  else if(e.target.id==='chf'){const a=S.adm.find(x=>x.id===(bmap(h,k)[i]||{}).adm);if(!a)return;
-  S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'bill',cat:$('#chc').value,adm:a.id,title:$('#cht').value.trim(),amount:Math.max(0,+$('#cha').value||0)});save();bedPanel();bedMgr();toast('Charge added')}
+  S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'bill',cat:$('#chc').value,adm:a.id,title:$('#cht').value.trim(),amount:Math.max(0,+$('#cha').value||0)});save();bedPanel();bedMgr();refreshBill();toast('Charge added')}
  else if(e.target.id==='disf'){const a=S.adm.find(x=>x.id===e.submitter?.dataset.id)||S.adm.find(x=>x.id===(bmap(h,k)[i]||{}).adm);if(!a)return;
   const bl=billOf(a),mode=$('#dmode').value,paid=mode==='Not paid yet'?0:Math.max(0,Math.min(bl.total,+$('#dpaid').value||0));
   a.out=new Date().toISOString();a.status='out';
@@ -1121,7 +1128,7 @@ $('#pexm').addEventListener('input',patientExpense);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(b){const a=S.adm.find(x=>x.id===b.dataset.bill);if(a)openBill(a)}});
 $('#rdue').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const a=S.adm.find(x=>x.id===b.dataset.pay);if(!a||!a.bill)return;
  const left=a.bill.total-a.bill.paid,v=prompt('Payment received from '+a.name+' (₹). Due: '+left,String(left));if(v===null)return;const n=Math.max(0,Math.min(left,+v||0));if(!n)return;
- a.bill={...a.bill,paid:a.bill.paid+n};S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'admission',title:'Payment received '+rupee(n),detail:'Against bill '+a.id});save();reports();toast('Payment of '+rupee(n)+' recorded')});
+ a.bill={...a.bill,paid:a.bill.paid+n};setTimeout(refreshBill);S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'admission',title:'Payment received '+rupee(n),detail:'Against bill '+a.id});save();reports();toast('Payment of '+rupee(n)+' recorded')});
 $('#rcsv').addEventListener('click',()=>{const hq=$('#rph').value,f=$('#rfrom').value||'0000',t=$('#rto').value||'9999';
  const B=S.records.filter(r=>r.type==='bill'&&(hq==='all'||r.hosp===hq)&&r.date>=f&&r.date<=t);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv=['Date,Hospital,Patient,Mobile,Item,Type,Amount'].concat(B.map(r=>[r.date,H(r.hosp).name,(S.patients[r.mob]||{}).name||'',r.mob,r.title,CN(catOf(r)),r.amount||0].map(q).join(','))).join('\n');
