@@ -388,7 +388,8 @@ app.delete('/api/staff/users/:user', requireAdmin, async (req, res) => {
 });
 
 // Serve only the website page (never the backend folder or .env).
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, '..', 'index.html')));
+// Always send the newest page: browsers must check for a fresh copy every time.
+app.get(['/', '/index.html'], (req, res) => { res.set('Cache-Control', 'no-cache, no-store, must-revalidate'); res.sendFile(path.join(__dirname, '..', 'index.html'), { cacheControl: false, lastModified: false, etag: false }); });
 for (const f of ['logo-full.png', 'logo-icon.png']) app.get('/' + f, (req, res) => res.sendFile(path.join(__dirname, '..', f)));
 app.use((req, res) => res.status(404).json({ ok: false, error: 'Not found' }));
 
