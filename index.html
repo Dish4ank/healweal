@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a7a">
+<title>HealWeal</title>
+<meta name="claude:search" content="HealWeal is a mobile-first multi-hospital network website: live bed boards, doctor search with OTP-verified booking, a patient record portal, and patient transfer between hospitals with OTP consent so the receiving hospital gets the full history. Staff can add hospitals, doctors and patient records, update beds and run a pharmacy queue. Royal-blue and cyan brand look with a logo splash screen, like a hospital information system or HMS app.">
+<link rel="icon" href="logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-clinical, trustworthy, phone-first
+   IDEA the HealWeal brand: royal blue to cyan, a hand holding a person, a heartbeat swoosh
+   PICTURE logo splash, then a patient-monitor panel of live network numbers, then bed boards drawn as cells
+   COLOUR white ground, navy #0b2a7a ink-blue, royal #1456d6, cyan #19b5f5 accent, coral only for emergency
+   TYPE Poppins 700 (like the logo wordmark) + Nunito Sans
+   LAYOUT laptop: top nav, hero split text/monitor; phone: compact top bar, stacked sections, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#050c1e);--ink:light-dark(#0a1a3f,#e6eeff);--soft:light-dark(#51608a,#9cadd6);--navy:light-dark(#0b2a7a,#0c2259);--royal:light-dark(#1456d6,#4b86ff);--cyan:#19b5f5;--zone:light-dark(#eef4ff,#0a1634);--line:light-dark(#d5e1fa,#1d2f5c);--red:#e5484d;--free:light-dark(#0b9fe0,#3fc8ff);--occ:light-dark(#d2dbee,#26375f);--card:light-dark(#ffffff,#0a1430);--grad:linear-gradient(135deg,#0b2a7a 0%,#1456d6 58%,#19b5f5 100%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1,h2,.big,.stat b{font-family:Poppins,"Nunito Sans",system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(32px,5vw,58px);font-weight:700;line-height:1.04}
+h2{font-size:clamp(24px,3vw,34px);font-weight:700}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 1em;max-width:68ch}
+.muted{color:var(--soft);font-size:15px}
+a{color:var(--royal)}
+/* splash */
+#splash{position:fixed;inset:0;z-index:60;background:#fff;display:grid;place-items:center;align-content:center;gap:22px;padding:24px;transition:opacity .5s,visibility .5s;color:#0b2a7a}
+#splash img{width:min(84vw,520px);height:auto}
+#splash .load{width:min(60vw,260px);height:6px;border-radius:3px;background:#e3ecff;overflow:hidden}
+#splash .load i{display:block;height:100%;width:0;background:var(--grad);border-radius:3px;animation:fillbar 1.9s ease-in-out forwards}
+#splash button{font:inherit;font-weight:700;color:#1456d6;background:none;border:0;min-height:44px;padding:8px 18px;cursor:pointer}
+#splash.out{opacity:0;visibility:hidden}
+@keyframes fillbar{to{width:100%}}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+nav .wrap{display:flex;align-items:center;gap:8px 18px;padding:8px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;color:#fff;text-decoration:none;font:700 21px/1 Poppins,sans-serif}
+.logo img{width:46px;height:40px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+.logo span b{color:var(--cyan)}
+nav .links{display:flex;flex-wrap:wrap;gap:2px}
+nav .links a{color:#dbe6ff;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:16px;font-weight:600}
+nav .links a:hover,nav .links a:focus-visible{background:#ffffff1f;color:#fff}
+.em{background:var(--red);color:#fff!important;font-weight:700;border-radius:999px!important;white-space:nowrap;text-decoration:none;padding:8px 14px;font-size:15px}
+.tabbar{display:none}
+/* hero */
+.hero{background:var(--grad);color:#fff}
+.front{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:center}
+.lead{font-size:19px;color:#dceaff;margin:10px 0 6px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.mon{background:#061433;border:1px solid #2a56b8;border-radius:22px;padding:18px;box-shadow:inset 0 0 0 6px #0b2363,0 24px 60px #0007;color:#dff3ff}
+.monh{display:flex;align-items:center;gap:8px;font-size:15px;color:#8fd8ff;margin-bottom:12px}
+#clock{margin-left:auto;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{border:1px solid #ffffff1c;border-radius:12px;padding:10px 14px;background:#ffffff08}
+.stat:first-child{grid-column:1/-1}
+.stat b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;color:#e8f6ff}
+.stat:first-child b{font-size:clamp(40px,5vw,56px);color:#5fd3ff}
+.stat span{font-size:14px;color:#9cc3e6}
+.stat.hot b{color:#ff9a9d}
+.ecg2{display:block;width:100%;height:50px;margin-top:10px;overflow:hidden}
+.ecg2 path{fill:none;stroke:var(--cyan);stroke-width:2.5;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){.ecg2 g{animation:scan 4s linear infinite}.dot{animation:blink 1.4s ease-in-out infinite}}
+@keyframes scan{to{transform:translateX(-300px)}}
+@keyframes blink{50%{opacity:.25}}
+/* common */
+.zone{background:var(--zone)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.top2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:16px}
+.top2 h2{margin:0}
+.picker,.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--royal);border-color:var(--royal);color:#fff}
+.sm{min-height:36px!important;padding:2px 12px!important;font-size:14px!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font:inherit;font-weight:800;font-size:16px;min-height:46px;padding:8px 20px;border-radius:12px;border:0;background:var(--royal);color:#fff;cursor:pointer;margin-top:14px}
+.btn.red{background:var(--red)}
+.btn.lite{background:#fff;color:#0b2a7a}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.glass{background:#ffffff1a;color:#fff;border:1.5px solid #ffffff55}
+.btn:hover{filter:brightness(1.1)}
+.btn[disabled]{opacity:.55;cursor:default}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:84px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0;min-height:36px}
+.checks input{width:20px;min-height:20px;height:20px}
+.note{border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:16px}
+.ok{border-left-color:var(--free);background:color-mix(in srgb,var(--free) 10%,var(--card))}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--zone);color:var(--ink);white-space:nowrap}
+.tag.g{background:color-mix(in srgb,var(--free) 18%,transparent)}
+.tag.r{background:color-mix(in srgb,var(--red) 16%,transparent)}
+.tag.b{background:color-mix(in srgb,var(--royal) 16%,transparent)}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:12px 0;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--navy);color:#fff;font-weight:700}
+td.n{text-align:right;white-space:nowrap}
+.full{color:var(--red)!important}
+[hidden]{display:none!important}
+/* beds */
+.board{background:var(--zone);border-radius:18px;padding:clamp(12px,2.4vw,24px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ward{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ward header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.big{font-size:clamp(32px,4vw,44px);font-weight:700;color:var(--free);line-height:1;white-space:nowrap}
+.big small{font-size:15px;color:var(--soft);font-weight:400;font-family:"Nunito Sans",sans-serif}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:5px}
+.cells i{display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;aspect-ratio:1;border-radius:6px;background:var(--occ);color:var(--soft)}
+.cells i.f{background:color-mix(in srgb,var(--free) 16%,var(--card));color:var(--free);box-shadow:inset 0 0 0 1.5px var(--free)}
+.cells i.c{background:color-mix(in srgb,#f5a524 30%,var(--card));color:light-dark(#8a5300,#ffc35c)}
+.cells i.r{background:color-mix(in srgb,#8b5cf6 28%,var(--card));color:light-dark(#5b21b6,#c4b5fd)}
+.legend .lc::before{background:color-mix(in srgb,#f5a524 45%,var(--card))}.legend .lr::before{background:color-mix(in srgb,#8b5cf6 40%,var(--card))}
+.bmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:12px}
+.bt{font:inherit;min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--occ);color:var(--ink);cursor:pointer;padding:6px 4px;display:grid;align-content:center;justify-items:center;gap:2px;text-align:center}
+.bt b{font:700 16px Poppins,sans-serif}.bt small{font-size:11px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt.free{background:color-mix(in srgb,var(--free) 14%,var(--card));border-color:var(--free);color:var(--free)}
+.bt.clean{background:color-mix(in srgb,#f5a524 26%,var(--card));border-color:#f5a524}
+.bt.res{background:color-mix(in srgb,#8b5cf6 22%,var(--card));border-color:#8b5cf6}
+.bt[aria-pressed=true]{outline:3px solid var(--royal);outline-offset:2px}
+.bill{width:100%;border-collapse:collapse;margin:8px 0}.bill td{padding:6px 4px;border-bottom:1px solid var(--line)}.bill td:last-child{text-align:right;white-space:nowrap}.bill tr.tot td{font-weight:800;border-top:2px solid var(--ink);font-size:17px}
+.rstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.rstats div{background:var(--zone);border-radius:12px;padding:10px 12px}.rstats b{display:block;font:700 22px Poppins,sans-serif}.rstats span{font-size:13px;color:var(--soft)}
+.cbar{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0;font-size:15px}.cbar i{display:block;height:12px;border-radius:6px;background:var(--royal);min-width:2px}
+@media print{body *{visibility:hidden}#dlg,#dlg *{visibility:visible}#dlg{position:absolute;inset:0 auto auto 0;width:100%;max-width:none;border:0;box-shadow:none;margin:0}#dlg .noprint,#dlgclose{display:none}}
+@media(max-width:600px){.cbar{grid-template-columns:90px minmax(0,1fr) auto}}
+.ward.icu .cells i.f,.ward.vent .cells i.f{animation:bp 2.4s ease-in-out infinite}
+@keyframes bp{50%{box-shadow:inset 0 0 0 1.5px var(--free),0 0 0 3px color-mix(in srgb,var(--free) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){.ward .cells i.f{animation:none}}
+.wbar{height:8px;border-radius:4px;background:var(--occ);overflow:hidden;margin:0 0 10px}.wbar i{display:block;height:100%;background:var(--free)}
+.rate{font-size:14px;font-weight:700;color:var(--royal)}
+.hcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.ring{width:120px;height:120px}.ring circle{fill:none;stroke-width:12}.ring .bg{stroke:var(--zone)}.ring .fg{stroke:var(--royal);stroke-linecap:round;transition:stroke-dasharray .6s}.ring .fg.hi{stroke:var(--red)}
+.ring text{font:700 24px Poppins,sans-serif;fill:var(--ink)}.ring text.s{font:600 11px "Nunito Sans",sans-serif;fill:var(--soft)}
+.hmeta h3{margin:0;font-size:20px}.hmeta a.hn{color:inherit;text-decoration:none}.hmeta a.hn:hover{text-decoration:underline}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:13px;background:#16b36422;color:light-dark(#0b7a43,#4fe39a)}.pill.warn{background:#f5a52422;color:light-dark(#9a5b00,#ffc35c)}.pill.full{background:#e5484d22;color:var(--red)}
+.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.minis div{background:var(--zone);border-radius:10px;padding:8px 10px}.minis b{display:block;font:700 20px Poppins,sans-serif;color:var(--free)}.minis b.full{color:var(--red)}.minis span{font-size:12px;color:var(--soft);display:block}.minis em{font-style:normal;font-size:12px;font-weight:700;color:var(--royal)}
+.facs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.facs span{font-size:13px;font-weight:600;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.dir{display:inline-flex;align-items:center;gap:6px;margin-top:10px}.dir svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.caprow{margin:12px 0}.capn{display:flex;justify-content:space-between;gap:10px;font-size:15px}.capn a{color:inherit;font-weight:700}.capn span{color:var(--soft);white-space:nowrap}.capb{height:14px;border-radius:7px;background:var(--free);overflow:hidden;margin-top:4px}.capb i{display:block;height:100%;background:var(--occ)}
+.lsteps{display:flex;gap:4px;margin:6px 0}.lsteps i{flex:1;height:6px;border-radius:3px;background:var(--occ)}.lsteps i.on{background:var(--royal)}.lsteps i.ok{background:#16b364}
+.lstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.lstat div{background:var(--zone);border-radius:10px;padding:8px;text-align:center}.lstat b{display:block;font:700 20px Poppins,sans-serif}.lstat span{font-size:12px;color:var(--soft)}
+.hi-v{color:var(--red);font-weight:700}
+.gal{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:12px;scroll-snap-type:x mandatory}
+.gfig{all:unset;box-sizing:border-box;flex:0 0 230px;scroll-snap-align:start;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gfig:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+.gfig img{display:block;width:100%;height:150px;object-fit:cover;background:var(--zone)}
+.gfig span{display:block;padding:8px 10px;font-size:13px;color:var(--soft)}.gfig b{display:block;font-size:14px;color:var(--ink)}
+.gal .empty{flex:1;border:2px dashed var(--line);border-radius:14px;padding:16px;color:var(--soft);text-align:center;font-size:15px}
+.about{white-space:pre-line;margin:10px 0 0;font-size:15px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}.pgrid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.pgrid img{width:100%;height:90px;object-fit:cover;display:block}.pgrid figcaption{font-size:12px;padding:6px 8px}
+#dlgb img.big{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;display:block;background:var(--zone)}
+.addh{white-space:nowrap}
+@media(max-width:600px){.gfig{flex-basis:76%}}
+@media(max-width:600px){.hcard{grid-template-columns:minmax(0,1fr);justify-items:start}.ring{width:96px;height:96px}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.lstat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:15px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--occ)}
+.legend .lf::before{background:var(--free)}
+.legend .ln::before{display:none}
+.depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-top:12px}
+.dept{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.dept b{display:block}
+.dept span{font-size:14px;color:var(--soft)}
+/* doctors */
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.doc{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.av{width:48px;height:48px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font:700 19px Poppins,sans-serif}
+.doc b{display:block}.doc span{font-size:14px;color:var(--soft)}
+.doc .btn{margin:0;padding:6px 14px;min-height:40px}
+/* patient file */
+.prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin:10px 0 14px}
+.prof div{background:var(--zone);border-radius:10px;padding:8px 12px}
+.prof small{display:block;font-size:13px;color:var(--soft)}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px 4px}
+.tl li::before{content:"";position:absolute;left:-26px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--royal);border:3px solid var(--card)}
+.tl li.transfer::before{background:var(--cyan)}.tl li.bill::before{background:var(--soft)}
+.tl .d{font-size:14px;color:var(--soft)}
+.tl p{margin:2px 0 0;font-size:15px;white-space:pre-line}
+.aov{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-bottom:20px}
+.ovc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.meter{height:10px;border-radius:5px;background:var(--zone);overflow:hidden;margin:5px 0 3px}
+.meter i{display:block;height:100%;background:var(--royal)}
+.meter i.hi{background:var(--red)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.steps b{display:block;font:700 22px Poppins,sans-serif;color:var(--royal)}
+/* overlays */
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,calc(100vw - 24px));max-height:88vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#050c1ecc}
+.dh,.otpcard header{background:var(--grad);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px}
+.dh h3,.otpcard header h3{margin:0;flex:1}
+.dh button{font:inherit;color:#fff;background:#ffffff26;border:0;border-radius:10px;min-height:40px;min-width:40px;cursor:pointer;font-size:20px}
+.in{padding:16px 20px 20px}
+.ov{position:fixed;inset:0;z-index:40;background:#050c1ecc;display:grid;place-items:center;padding:16px}
+.otpcard{width:min(460px,100%);background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 24px 70px #0008}
+.otpgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.otpgrid input{text-align:center;font-size:24px;font-weight:800;padding:0;height:56px}
+.otpgrid input.err{border-color:var(--red)}
+.sms{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;z-index:50;width:min(380px,calc(100vw - 24px));background:#0d1630;color:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 16px 40px #0009;transform:translate(-50%,-200%);transition:transform .35s;cursor:pointer;border:0;text-align:left;font:inherit;font-size:16px}
+.sms.on{transform:translate(-50%,0)}
+.sms small{display:block;color:#9fb6e6;font-size:13px}
+.sms b{color:#5fd3ff;letter-spacing:.06em}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;z-index:45;max-width:calc(100vw - 32px);box-shadow:0 8px 30px #0005;transition:transform .3s;font-weight:600}
+#toast.on{transform:translate(-50%,0)}
+.dbst{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;padding:6px 12px;background:var(--zone);color:var(--ink);text-align:center}
+.dbst::before{content:'';width:8px;height:8px;border-radius:50%;background:#9aa3b5;flex:none}
+.dbst.live::before{background:#16b364;box-shadow:0 0 0 3px #16b36433}
+.dbst.warn::before{background:var(--red)}
+footer{background:var(--navy);color:#cfdcff}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:20px}
+footer b{color:#fff;font-size:18px}
+footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
+@media(max-width:900px){.front,.two{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ nav .links{display:none}
+ body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+ #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ .tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 20px #0b2a7a1a}
+ .tabbar a{display:grid;justify-items:center;gap:2px;padding:8px 1px 7px;font-size:11px;font-weight:700;color:var(--soft);text-decoration:none;min-height:60px}
+ .tabbar a.on{color:var(--royal)}
+ .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .steps{grid-template-columns:minmax(0,1fr)}
+ .lead{font-size:17px}
+ .cta .btn{flex:1 1 9em}
+}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft)}.doc{grid-template-columns:44px minmax(0,1fr)}.doc .btn{grid-column:1/-1}.av{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){#splash .load i{animation-duration:.3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="splash" role="dialog" aria-label="HealWeal">
+<img src="logo-full.png" alt="HealWeal — Heal Better Live Wealthier" width="640" height="442">
+<div class="load"><i></i></div>
+<button type="button" id="skip">Enter website</button>
+</div>
+
+<nav><div class="wrap">
+<a class="logo" href="#home"><img src="logo-icon.png" alt="" width="46" height="40"><span>Heal<b>Weal</b></span></a>
+<div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Staff</a></div>
+<a class="em" href="tel:108">SOS 108</a>
+</div></nav>
+<div id="dbst" class="dbst" role="status">Demo mode: data is saved on this device only</div>
+
+<section class="band hero" id="home"><div class="wrap front">
+<div>
+<h1>Your health file follows you to every hospital</h1>
+<p class="lead">Live beds across the HealWeal network, the right specialist in two taps, and a patient record that moves with you when you change hospitals, unlocked only by your OTP.</p>
+<div class="cta"><a class="btn lite" href="#doctors">Book a doctor</a><a class="btn glass" href="#portal">My records</a><a class="btn glass" href="#transfer">Transfer a patient</a></div>
+</div>
+<div class="mon" aria-label="Live network monitor">
+<div class="monh"><span class="dot"></span>Live network monitor<span id="clock"></span></div>
+<div class="stats" id="stats"></div>
+<svg class="ecg2" viewBox="0 0 300 50" preserveAspectRatio="none" aria-hidden="true"><g><path d="M0 32 H60 l6 -5 6 5 H96 l5 5 8 -30 8 36 6 -11 H150 l10 -7 10 7 H300 M300 32 H360 l6 -5 6 5 H396 l5 5 8 -30 8 36 6 -11 H450 l10 -7 10 7 H600"/></g></svg>
+</div>
+</div></section>
+
+<section class="band" id="beds"><div class="wrap">
+<div class="top2"><div><h2>Live bed board</h2><p class="muted" style="margin:0">Each numbered square is a bed. Blue = free, grey = occupied. Tap the hospital name for directions. <span id="upd"></span></p></div>
+<div class="picker" id="picker" role="group" aria-label="Choose hospital"></div><button class="btn addh" id="addh" type="button">+ Add a hospital</button></div>
+<div class="hcard" id="hcard"></div>
+<div class="gal" id="gal" aria-label="Hospital photos"></div>
+<div class="board" id="board"></div>
+<div class="legend"><span class="lf">Free bed</span><span>Occupied bed</span><span class="lc">Being cleaned</span><span class="lr">Reserved</span><span class="ln">Room charges are per day. Sample data: hospitals, doctors and patients are fictional</span></div>
+<div class="two" style="margin-top:26px">
+<div class="panel"><h3>Network capacity</h3><p class="muted" style="margin-top:0">Grey = occupied, blue = free. Tap a hospital for directions.</p><div id="cap"></div></div>
+<div class="panel"><h3>Find a free bed now</h3><div class="picker" id="need" role="group" aria-label="Bed type"></div><ul class="list" id="findbed"></ul></div>
+</div>
+<h3 style="margin-top:26px">Free beds across all hospitals</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Hospital</th><th>General</th><th>Special</th><th>ICU</th><th>Ventilator</th></tr></thead><tbody id="sum"></tbody></table></div>
+<h3 style="margin-top:26px">Departments, <span id="hname"></span></h3>
+<div class="depts" id="depts"></div>
+</div></section>
+
+<section class="band zone" id="doctors"><div class="wrap two">
+<div class="panel">
+<h2>Find the right doctor</h2>
+<div class="filters">
+<div><label for="dis">Illness or symptom</label><select id="dis"></select></div>
+<div><label for="dhosp">Hospital</label><select id="dhosp"></select></div>
+<div><label for="dq">Search name</label><input id="dq" type="search" placeholder="Mehta"></div>
+</div>
+<div id="doclist"></div>
+</div>
+<div class="panel" id="bookbox">
+<h2>Book an appointment</h2>
+<form id="book">
+<label for="bhosp">1. Choose hospital</label><select id="bhosp" required></select>
+<label for="bdoc">2. Choose doctor</label><select id="bdoc" required></select>
+<div class="row"><div><label for="bname">Patient name</label><input id="bname" required autocomplete="name"></div>
+<div><label for="bmob">Mobile number</label><input id="bmob" required inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10 digits"></div></div>
+<div class="row"><div><label for="bdate">Date</label><input id="bdate" type="date" required></div>
+<div><label for="bslot">Time</label><select id="bslot"></select></div></div>
+<button class="btn red" type="submit">Verify mobile and book</button>
+</form>
+<div id="bookmsg"></div>
+</div>
+</div></section>
+
+<section class="band" id="portal"><div class="wrap two">
+<div>
+<h2>Your complete health file</h2>
+<p>Reports, diagnoses, medicines and bills from every HealWeal hospital you have visited, in one timeline. It opens only after you verify the OTP sent to your registered mobile.</p>
+<div class="panel">
+<label for="pmob">Registered mobile number</label><input id="pmob" inputmode="numeric" maxlength="10" placeholder="9876543210">
+<button class="btn red" id="send">Send OTP and open</button>
+<p class="muted" style="margin:12px 0 0">Codes expire in 5 minutes. Three wrong tries block a code. Sample patients: 9876543210 and 9123456780.</p>
+<div id="loginmsg"></div>
+</div>
+</div>
+<div class="panel" id="record"></div>
+</div></section>
+
+<section class="band" id="care"><div class="wrap">
+<h2>Laboratory and medical store</h2>
+<p class="muted">Every HealWeal hospital has its own lab and medical store. Lab reports and medicine bills go straight into the patient's health file, so the next hospital sees them too.</p>
+<div class="two">
+<div class="panel">
+<h3>Book a lab test</h3>
+<form id="lf">
+<div class="row"><div><label for="lh">Hospital lab</label><select id="lh"></select></div><div><label for="ltest">Test</label><select id="ltest"></select></div></div>
+<p class="muted" id="linfo" style="margin:6px 0 0"></p>
+<div class="row"><div><label for="lname">Patient name</label><input id="lname" required autocomplete="name"></div><div><label for="lmob">Mobile</label><input id="lmob" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required></div></div>
+<button class="btn" type="submit">Book test</button>
+</form><div id="lfmsg"></div>
+<h3 style="margin-top:18px">Test price list</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Report in</th><th>Price</th></tr></thead><tbody id="lcat"></tbody></table></div>
+</div>
+<div class="panel">
+<h3>Find a medicine</h3>
+<p class="muted" style="margin-top:0">See which HealWeal medical store has it in stock, and the price.</p>
+<label for="mq">Medicine name</label><input id="mq" type="search" placeholder="Paracetamol">
+<ul class="list" id="mres"></ul>
+</div>
+</div>
+</div></section>
+
+<section class="band zone" id="transfer"><div class="wrap">
+<h2>Patient transfer between hospitals</h2>
+<p>When a patient moves to another hospital, the new hospital gets the full history at once: reports, diagnoses, medicines, allergies and bills. The patient's OTP is their consent.</p>
+<div class="steps"><div><b>1</b>Sending hospital picks the receiving hospital and the reason</div><div><b>2</b>Patient approves with an OTP on their mobile</div><div><b>3</b>Receiving hospital opens the full file and admits the patient</div></div>
+<p class="note staffnote" hidden>Transfers are sent and received by hospital staff. Log in under <a href="#staff">Staff</a> to use them.</p>
+<div class="two staffonly">
+<div class="panel">
+<h3>Send a patient</h3>
+<form id="tf">
+<div class="row"><div><label for="tfrom">From hospital</label><select id="tfrom"></select></div><div><label for="tto">To hospital</label><select id="tto"></select></div></div>
+<label for="tmob">Patient mobile</label><input id="tmob" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required>
+<label for="treason">Reason and current condition</label><textarea id="treason" required placeholder="Chest pain on exertion, needs cardiology review"></textarea>
+<button class="btn" type="submit">Get patient OTP consent and send</button>
+</form>
+<div id="tfmsg"></div>
+</div>
+<div class="panel">
+<h3>Incoming transfers</h3>
+<label for="tin">Your hospital</label><select id="tin"></select>
+<ul class="list" id="tlist"></ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="staff"><div class="wrap">
+<h2>Staff portal</h2>
+<p class="muted">No password in this demo. A live site gives each role its own login and role-based access.</p>
+<div class="panel" id="slogin" hidden style="max-width:520px"><h3>Staff login</h3><p class="muted" style="margin-top:0">For hospital staff only. Ask your HealWeal admin for an account.</p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
+<p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="slogout">Log out</button></p>
+<div id="staffwrap">
+<div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true">Admin</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
+
+<div id="t-admin">
+<div class="panel" style="margin-bottom:18px"><h3>Network overview</h3><div class="aov" id="aov"></div></div>
+<div class="two">
+<div class="panel">
+<h3>Edit hospital details</h3>
+<p class="muted" style="margin-top:0">Each hospital can change its own details here. Patients see the changes at once.</p>
+<label for="ahosp">Hospital</label><select id="ahosp"></select>
+<label for="aname">Hospital name</label><input id="aname" maxlength="80">
+<div class="row"><div><label for="aaddr">Address</label><input id="aaddr" maxlength="120"></div><div><label for="acity">City</label><input id="acity" maxlength="40"></div></div>
+<label for="aphone">Phone</label><input id="aphone" inputmode="tel" maxlength="30">
+<div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>Ward</th><th>Total beds</th><th>In use</th><th>₹/day</th><th>Free</th></tr></thead><tbody id="abeds"></tbody></table></div>
+<p class="muted" style="margin:4px 0 0">"In use" changes by itself when patients are admitted or discharged in the Bed manager.</p>
+<label>Facilities</label><div class="checks" id="afac"></div>
+<label for="aabout">About and structure</label><textarea id="aabout" placeholder="Floors, departments on each floor, special features"></textarea>
+<label for="adepts">Departments (one per line: name - short note)</label><textarea id="adepts" placeholder="Cardiology - Heart care, cath lab&#10;Maternity - Labour room, NICU"></textarea>
+<label for="aprices">Price list for bills (one per line: item - amount)</label><textarea id="aprices" placeholder="Doctor visit - 500&#10;Nursing care per day - 300&#10;Oxygen per day - 800"></textarea>
+<button class="btn" id="asave">Save hospital details</button> <button class="btn ghost" id="adel" type="button">Remove hospital</button> <span id="amsg" class="muted"></span>
+</div>
+<div class="panel">
+<h3>Add a hospital</h3>
+<form id="hf">
+<label for="hname2">Hospital name</label><input id="hname2" required placeholder="Sunrise Care Hospital">
+<label for="haddr">Address (for directions)</label><input id="haddr" placeholder="Near Railway Station, Alkapuri">
+<div class="row"><div><label for="hcity">City</label><input id="hcity" required placeholder="Vadodara"></div><div><label for="hphone">Phone</label><input id="hphone" inputmode="tel" placeholder="0265 555 0101"></div></div>
+<div class="row"><div><label for="hb1">General beds</label><input id="hb1" type="number" min="1" max="200" value="40" required></div><div><label for="hb2">Special rooms</label><input id="hb2" type="number" min="0" max="200" value="10" required></div></div>
+<div class="row"><div><label for="hb3">ICU beds</label><input id="hb3" type="number" min="0" max="200" value="8" required></div><div><label for="hb4">Ventilators</label><input id="hb4" type="number" min="0" max="200" value="4" required></div></div>
+<label>Room charge per day (₹)</label>
+<div class="row"><div><label for="hr1">General</label><input id="hr1" type="number" min="0" value="800" required></div><div><label for="hr2">Special room</label><input id="hr2" type="number" min="0" value="2500" required></div></div>
+<div class="row"><div><label for="hr3">ICU</label><input id="hr3" type="number" min="0" value="6000" required></div><div><label for="hr4">Ventilator</label><input id="hr4" type="number" min="0" value="9000" required></div></div>
+<label>Facilities</label><div class="checks" id="hfac"></div>
+<label for="habout">About and structure (optional)</label><textarea id="habout" placeholder="5 floors. Ground: Emergency, pharmacy. 1st: OPD and lab. 2nd–3rd: wards. 4th: ICU and OT."></textarea>
+<p class="muted" style="margin:6px 0 0">After adding, upload its photos in "Hospital photos" below.</p>
+<button class="btn" type="submit">Add hospital</button>
+</form>
+</div>
+</div>
+<div class="panel" style="margin-top:18px">
+<h3>Add a doctor</h3>
+<form id="df">
+<div class="row"><div><label for="dname">Doctor name</label><input id="dname" required placeholder="Dr. Kiran Shah"></div><div><label for="dqual">Qualification</label><input id="dqual" required placeholder="MD (Medicine)"></div></div>
+<div class="row"><div><label for="dh">Hospital</label><select id="dh"></select></div><div><label for="dtime">Timing</label><input id="dtime" required placeholder="Mon–Sat, 10–1"></div></div>
+<label>Treats</label><div class="checks" id="ddis"></div>
+<button class="btn" type="submit">Add doctor</button> <span id="dfmsg" class="muted"></span>
+</form>
+</div>
+<div class="panel" id="ppanel" style="margin-top:18px"><h3>Hospital photos</h3><p class="muted" style="margin-top:0">Add photos of the building, reception and each type of room. Patients see them on the live bed board.</p>
+<form id="pf"><div class="row"><div><label for="ph">Hospital</label><select id="ph"></select></div><div><label for="pk">Photo of</label><select id="pk"></select></div></div>
+<label for="pc">Caption (optional)</label><input id="pc" maxlength="120" placeholder="Special room with attached bathroom">
+<label for="pfile">Choose photos (you can pick several)</label><input id="pfile" type="file" accept="image/*" multiple required>
+<button class="btn" type="submit">Upload photos</button></form><div id="pmsg"></div><div class="pgrid" id="plist"></div></div>
+<div class="panel" id="upanel" hidden style="margin-top:18px"><h3>Staff accounts</h3><p class="muted" style="margin-top:0">Give each person their own login. Admins can also add and remove accounts.</p><ul class="list" id="ulist"></ul>
+<form id="uf"><div class="row"><div><label for="uu">Username</label><input id="uu" required autocapitalize="none" pattern="[a-z0-9._\-]{3,30}" placeholder="seva.reception"></div><div><label for="un">Full name</label><input id="un" placeholder="Reception, Seva City"></div></div>
+<div class="row"><div><label for="upw">Password (10+ characters)</label><input id="upw" type="password" minlength="10" required autocomplete="new-password"></div><div><label for="ur">Role</label><select id="ur"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div>
+<label for="uh">Works at (their hospital opens first)</label><select id="uh"></select>
+<button class="btn" type="submit">Add account</button></form><div id="umsg"></div></div>
+</div>
+
+<div id="t-bed" hidden>
+<div class="row"><div><label for="bmh">Hospital</label><select id="bmh"></select></div><div><label for="bmw">Ward</label><select id="bmw"></select></div></div>
+<div class="legend"><span class="lf">Free</span><span>Occupied</span><span class="lc">Being cleaned</span><span class="lr">Reserved</span></div>
+<div class="bmgrid" id="bmgrid" role="group" aria-label="Beds"></div>
+<div class="panel" id="bmp" style="margin-top:14px"><p class="muted" style="margin:0">Tap a bed to admit a patient, add charges, discharge with a final bill, or change its status.</p></div>
+<div class="panel" style="margin-top:14px"><h3>Admitted now</h3><ul class="list" id="bmlist"></ul></div>
+</div>
+
+<div id="t-rep" hidden>
+<div class="panel">
+<h3>Hospital bills and income</h3>
+<div class="row"><div><label for="rph">Hospital</label><select id="rph"></select></div><div><label for="rfrom">From</label><input id="rfrom" type="date"></div><div><label for="rto">To</label><input id="rto" type="date"></div></div>
+<div class="rstats" id="rstats"></div>
+<h3>Income by type</h3><div id="rcat"></div>
+<h3 style="margin-top:18px">By hospital</h3><div class="scroll"><table class="stack"><thead><tr><th>Hospital</th><th>Admissions</th><th>Billed</th><th>Collected</th><th>Due</th></tr></thead><tbody id="rhosp"></tbody></table></div>
+<h3 style="margin-top:18px">Patients with the highest bills</h3><div class="scroll"><table class="stack"><thead><tr><th>Patient</th><th>Bills</th><th>Total</th></tr></thead><tbody id="rtop"></tbody></table></div>
+<h3 style="margin-top:18px">Unpaid discharge bills</h3><ul class="list" id="rdue"></ul>
+<button class="btn ghost" id="rcsv" type="button">Download bills (CSV)</button>
+</div>
+<div class="panel" style="margin-top:18px"><h3>Patient expense report</h3><label for="pexm">Patient mobile</label><input id="pexm" inputmode="numeric" maxlength="10" placeholder="9876543210"><div id="pex"></div></div>
+</div>
+
+<div id="t-desk" hidden><div class="two">
+<div class="panel">
+<h3>Add to a patient's file</h3>
+<form id="rf">
+<div class="row"><div><label for="rmob">Patient mobile</label><input id="rmob" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required></div><div><label for="rname">Name</label><input id="rname" required></div></div>
+<div class="row"><div><label for="rage">Age</label><input id="rage" type="number" min="0" max="120"></div><div><label for="rgen">Gender</label><select id="rgen"><option>Male</option><option>Female</option><option>Other</option></select></div><div><label for="rblood">Blood group</label><select id="rblood"><option></option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+<label for="rall">Allergies</label><input id="rall" placeholder="None known">
+<div class="row"><div><label for="rh">Hospital</label><select id="rh"></select></div><div><label for="rtype">Entry type</label><select id="rtype"><option value="report">Lab or scan report</option><option value="diagnosis">Diagnosis or visit note</option><option value="medicine">Medicine</option><option value="admission">Admission or discharge</option><option value="bill">Bill</option></select></div></div>
+<label for="rtitle">Title</label><input id="rtitle" required placeholder="Lipid profile">
+<label for="rdet">Details (one result per line)</label><textarea id="rdet" placeholder="Total cholesterol: 182 mg/dL (normal below 200)"></textarea>
+<div id="ramtbox" hidden><label for="ramt">Amount (₹)</label><input id="ramt" type="number" min="0"></div>
+<button class="btn" type="submit">Save to file</button>
+</form>
+</div>
+<div class="panel"><h3>Patient file preview</h3><div id="rprev"><p class="muted">Type a patient mobile to see their file. Existing patients fill in automatically.</p></div></div>
+</div></div>
+
+<div id="t-doc" hidden><div class="two">
+<div class="panel">
+<label for="ddoc">Doctor</label><select id="ddoc"></select>
+<h3 style="margin-top:16px">Appointments</h3><ul class="list" id="dappts"></ul>
+</div>
+<div class="panel">
+<h3>Write a digital prescription</h3>
+<form id="rx">
+<div class="row"><div><label for="rxmob">Patient mobile</label><input id="rxmob" inputmode="numeric" maxlength="10" required></div><div><label for="rxname">Patient name</label><input id="rxname" required></div></div>
+<label for="rxmeds">Medicines (one per line: name - quantity)</label><textarea id="rxmeds" required placeholder="Paracetamol 650 - 10"></textarea>
+<button class="btn red" type="submit">Send to medical store</button>
+</form><div id="rxmsg"></div>
+<h3 style="margin-top:20px">Order a lab test</h3>
+<form id="lo"><div class="row"><div><label for="lomob">Patient mobile</label><input id="lomob" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required></div><div><label for="loname">Patient name</label><input id="loname" required></div></div>
+<label for="lotest">Test</label><select id="lotest"></select>
+<button class="btn" type="submit">Send to lab</button></form><div id="lomsg"></div>
+</div>
+</div></div>
+
+<div id="t-lab" hidden><div class="two">
+<div class="panel"><label for="labh">Laboratory</label><select id="labh"></select>
+<div class="lstat" id="lstat"></div>
+<h3 style="margin-top:14px">Test queue</h3><ul class="list" id="lq"></ul></div>
+<div class="panel" id="lres"><h3>Enter results</h3><p class="muted">Choose "Enter results" on a test in the queue. The report and the bill go into the patient's file.</p></div>
+</div></div>
+
+<div id="t-pharm" hidden>
+<label for="phosp">Medical store</label><select id="phosp" style="max-width:440px"></select>
+<div class="two" style="margin-top:14px">
+<div class="panel"><h3>Incoming prescriptions</h3><ul class="list" id="pq"></ul></div>
+<div class="panel"><h3>Medicine stock</h3><div class="scroll"><table><thead><tr><th>Medicine</th><th>Stock</th><th>₹/unit</th></tr></thead><tbody id="stock"></tbody></table></div>
+<h3 style="margin-top:16px">Restock or add a medicine</h3>
+<form id="sf"><label for="sname">Medicine</label><input id="sname" required list="medlist" placeholder="Azithromycin 500"><datalist id="medlist"></datalist>
+<div class="row"><div><label for="sqty">Add quantity</label><input id="sqty" type="number" min="1" max="100000" value="100" required></div><div><label for="sprice">₹ per unit</label><input id="sprice" type="number" min="0" step="0.5" required></div></div>
+<button class="btn" type="submit">Save stock</button></form>
+</div></div></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<div><img src="logo-full.png" alt="HealWeal" width="180" height="124"><p style="margin-top:12px">Heal better, live wealthier. One network for beds, doctors, medicines and records.</p></div>
+<div><b>Contact</b><p>Helpline: 1800-555-0108<br>Email: care@healweal-demo.in<br>Emergency: 108 or 112</p></div>
+<div><b>About this demo</b><p id="aboutdata">All data is sample data and is saved only in this browser on this device.</p><button class="btn glass" id="reset" style="margin-top:0">Reset demo data</button></div>
+</div></footer>
+
+<div class="tabbar" id="tabbar">
+<a href="#beds" data-s="beds"><svg viewBox="0 0 24 24"><path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1M7 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Beds</a>
+<a href="#doctors" data-s="doctors"><svg viewBox="0 0 24 24"><path d="M6 3v6a5 5 0 0 0 10 0V3M11 14v2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="12" r="2"/></svg>Doctors</a>
+<a href="#portal" data-s="portal"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M12 5v6M9 15h6M9 18h4"/></svg>Records</a>
+<a href="#care" data-s="care"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9"/></svg>Lab</a>
+<a href="#transfer" data-s="transfer"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Transfer</a>
+<a href="#staff" data-s="staff"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Staff</a>
+</div>
+
+<dialog id="dlg"><div class="dh"><h3 id="dlgt"></h3><button id="dlgclose" aria-label="Close">×</button></div><div class="in" id="dlgb"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="ov" id="ov" hidden><div class="otpcard" role="dialog" aria-modal="true" aria-labelledby="otph">
+<header><h3 id="otph">Verify mobile number</h3></header>
+<div class="in">
+<p style="margin:0">Enter the 6-digit code sent to <b id="otpto"></b> to <span id="otpfor"></span>.</p>
+<div class="otpgrid" id="otpgrid"><input aria-label="Digit 1" inputmode="numeric" maxlength="1" autocomplete="one-time-code"><input aria-label="Digit 2" inputmode="numeric" maxlength="1"><input aria-label="Digit 3" inputmode="numeric" maxlength="1"><input aria-label="Digit 4" inputmode="numeric" maxlength="1"><input aria-label="Digit 5" inputmode="numeric" maxlength="1"><input aria-label="Digit 6" inputmode="numeric" maxlength="1"></div>
+<p class="muted" id="otpexp" style="margin:0"></p>
+<div id="otpmsg"></div>
+<button class="btn red" id="otpok">Verify</button> <button class="btn ghost" id="otpre" disabled>Resend</button> <button class="btn ghost" id="otpx">Cancel</button>
+<p class="muted" style="margin:14px 0 0" id="otpnote">Demo: the code arrives as an on-screen SMS. The live site sends it by SMS through the HealWeal server.</p>
+</div></div></div>
+<button class="sms" id="sms" type="button"><small>Messages · now · demo SMS, tap to autofill</small>HealWeal: <b id="smscode"></b> is your OTP to <span id="smsfor"></span>. Valid for 5 minutes. Never share it.</button>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WARDS=[['general','General ward'],['special','Special room'],['icu','ICU'],['vent','Ventilator']];
+const DEPTS=[['OPD','Outpatient care'],['IPD','Inpatient wards'],['ICU','Intensive care'],['Emergency','24×7 casualty'],['Operation theatre','Surgery'],['Laboratory','Blood and other tests'],['Radiology','X-Ray, CT, MRI']];
+const DIS=[['fever','Fever / infection'],['heart','Heart / BP'],['bone','Bone / joints'],['child','Child health'],['sugar','Diabetes / thyroid'],['skin','Skin'],['women','Gynaecology'],['eye','Eye']];
+const TYPES={report:'Report',diagnosis:'Diagnosis',medicine:'Medicine',admission:'Admission',bill:'Bill',transfer:'Transfer'};
+const FAC=[['emergency','24×7 Emergency'],['ambulance','Ambulance'],['bloodbank','Blood bank'],['mri','MRI'],['ct','CT scan'],['xray','X-Ray'],['dialysis','Dialysis'],['cathlab','Cath lab'],['nicu','NICU'],['ot','Operation theatre'],['pharmacy','24×7 Medical store'],['lab','Laboratory'],['insurance','Cashless insurance'],['canteen','Canteen'],['parking','Parking']];
+const FN=k=>(FAC.find(f=>f[0]===k)||[k,k])[1];
+const RATE0={general:800,special:2500,icu:6000,vent:9000};
+const LABTESTS=[
+ {k:'cbc',n:'CBC (complete blood count)',p:350,t:'6 hours',f:[['Haemoglobin','g/dL',12,17],['WBC','/µL',4000,11000],['Platelets','lakh/µL',1.5,4]]},
+ {k:'sugar',n:'Blood sugar (fasting)',p:120,t:'2 hours',f:[['Fasting glucose','mg/dL',70,100]]},
+ {k:'hba1c',n:'HbA1c',p:450,t:'1 day',f:[['HbA1c','%',4,5.7]]},
+ {k:'lipid',n:'Lipid profile',p:600,t:'1 day',f:[['Total cholesterol','mg/dL',0,200],['HDL','mg/dL',40,90],['LDL','mg/dL',0,100],['Triglycerides','mg/dL',0,150]]},
+ {k:'thyroid',n:'Thyroid (TSH)',p:400,t:'1 day',f:[['TSH','µIU/mL',0.4,4.5]]},
+ {k:'lft',n:'Liver function (LFT)',p:700,t:'1 day',f:[['SGPT','U/L',7,56],['Bilirubin','mg/dL',0.1,1.2]]},
+ {k:'kft',n:'Kidney function (KFT)',p:650,t:'1 day',f:[['Creatinine','mg/dL',0.6,1.3],['Urea','mg/dL',15,45]]},
+ {k:'dengue',n:'Dengue NS1',p:600,t:'6 hours',f:[['NS1 antigen','',null,null]]},
+ {k:'urine',n:'Urine routine',p:200,t:'4 hours',f:[['Pus cells','/hpf',0,5],['Urine sugar','',null,null]]},
+ {k:'vitd',n:'Vitamin D',p:1200,t:'2 days',f:[['Vitamin D','ng/mL',30,100]]},
+ {k:'xray',n:'Chest X-Ray',p:500,t:'2 hours',f:[['Impression','',null,null]]},
+ {k:'ecg',n:'ECG',p:300,t:'30 minutes',f:[['Impression','',null,null]]},
+ {k:'usg',n:'Ultrasound abdomen',p:1500,t:'1 day',f:[['Impression','',null,null]]}];
+const LT=k=>LABTESTS.find(t=>t.k===k)||{k,n:k,p:0,t:'',f:[]};
+const LSTEP=[['ordered','Booked'],['collected','Sample collected'],['processing','Testing'],['ready','Report ready']];
+const lstep=st=>Math.max(0,LSTEP.findIndex(x=>x[0]===st));
+const MEDS={'Paracetamol 650':2,'Metformin 500':3,'Amoxicillin 500':9,'Atorvastatin 10':6,'Pantoprazole 40':4,'Cetirizine 10':1.5,'Azithromycin 500':22,'Amlodipine 5':3,'ORS sachet':20,'Insulin glargine':650};
+const mkStock=qs=>Object.fromEntries(Object.keys(MEDS).map((m,i)=>[m,[qs[i],MEDS[m]]]));
+const SLOTS=['10:00','10:30','11:00','11:30','12:00','16:00','16:30','17:00','17:30'];
+const seed={
+ hosp:[
+  {id:'h1',name:'Seva City Hospital',addr:'Ashram Road, Navrangpura',city:'Ahmedabad',phone:'079 555 0141',rates:{general:900,special:2800,icu:6500,vent:9500},fac:['emergency','ambulance','bloodbank','mri','ct','xray','cathlab','ot','pharmacy','lab','insurance','parking'],beds:{general:[60,47],special:[20,15],icu:[16,14],vent:[8,6]}},
+  {id:'h2',name:'Jeevandhara Multispeciality',addr:'Kalawad Road',city:'Rajkot',phone:'0281 555 0122',rates:{general:700,special:2200,icu:5500,vent:8500},fac:['emergency','ambulance','xray','ct','dialysis','nicu','ot','pharmacy','lab','canteen'],beds:{general:[48,30],special:[16,9],icu:[12,12],vent:[6,4]}},
+  {id:'h3',name:'Arogya Mission Hospital',addr:'Ring Road, Majura Gate',city:'Surat',phone:'0261 555 0163',rates:{general:600,special:2000,icu:5000,vent:8000},fac:['emergency','ambulance','bloodbank','mri','ct','xray','dialysis','cathlab','nicu','ot','pharmacy','lab','insurance','canteen','parking'],beds:{general:[72,66],special:[24,20],icu:[20,15],vent:[10,9]}}],
+ docs:[
+  {id:'d1',name:'Dr. Anil Mehta',q:'MD (Medicine)',dis:['fever','sugar'],h:'h1',t:'Mon–Sat, 10–1'},
+  {id:'d2',name:'Dr. Kavita Shah',q:'DM (Cardiology)',dis:['heart'],h:'h1',t:'Mon–Fri, 4–7'},
+  {id:'d3',name:'Dr. Rajesh Patel',q:'MS (Orthopaedics)',dis:['bone'],h:'h2',t:'Tue–Sat, 10–2'},
+  {id:'d4',name:'Dr. Neha Joshi',q:'MD (Paediatrics)',dis:['child','fever'],h:'h2',t:'Mon–Sat, 11–5'},
+  {id:'d5',name:'Dr. Suresh Trivedi',q:'DM (Endocrinology)',dis:['sugar'],h:'h3',t:'Mon, Wed, Fri, 10–1'},
+  {id:'d6',name:'Dr. Priya Desai',q:'MD (Dermatology)',dis:['skin'],h:'h3',t:'Tue–Sat, 4–7'},
+  {id:'d7',name:'Dr. Meera Vyas',q:'MS (Gynaecology)',dis:['women'],h:'h1',t:'Mon–Sat, 10–1'},
+  {id:'d8',name:'Dr. Vikas Rathod',q:'MS (Ophthalmology)',dis:['eye'],h:'h2',t:'Mon–Fri, 11–4'},
+  {id:'d9',name:'Dr. Arif Khan',q:'DM (Cardiology)',dis:['heart'],h:'h3',t:'Mon–Sat, 10–1'}],
+ patients:{
+  '9876543210':{name:'Ramesh Kumar',age:54,gender:'Male',blood:'B+',allergies:'Penicillin'},
+  '9123456780':{name:'Sunita Patel',age:32,gender:'Female',blood:'O+',allergies:''}},
+ records:[
+  {id:'E1',mob:'9876543210',hosp:'h2',date:'2026-06-03',type:'report',title:'Chest X-Ray',detail:'Impression: lungs clear, heart size normal'},
+  {id:'E2',mob:'9876543210',hosp:'h1',date:'2026-10-12',type:'report',title:'CBC (blood test)',detail:'Haemoglobin: 13.8 g/dL (normal 13–17)\nWBC: 7,200 /µL (normal 4,000–11,000)\nPlatelets: 2.4 lakh /µL (normal 1.5–4.0 lakh)'},
+  {id:'E3',mob:'9876543210',hosp:'h1',date:'2026-10-12',type:'report',title:'HbA1c',detail:'HbA1c: 7.1 % (normal below 5.7 %, diabetes 6.5 % or more)'},
+  {id:'E4',mob:'9876543210',hosp:'h1',date:'2026-10-12',type:'diagnosis',title:'Type 2 diabetes',detail:'Dr. Anil Mehta: start Metformin, diet control, review in 3 months'},
+  {id:'E5',mob:'9876543210',hosp:'h1',date:'2026-10-12',type:'medicine',title:'Metformin 500',detail:'Morning and evening after meals'},
+  {id:'E6',mob:'9876543210',hosp:'h1',date:'2026-10-12',type:'bill',title:'OPD consultation',amount:500},
+  {id:'E7',mob:'9876543210',hosp:'h1',date:'2026-10-12',type:'bill',title:'Lab tests',amount:1250},
+  {id:'E8',mob:'9876543210',hosp:'h1',date:'2026-12-01',type:'transfer',title:'Referred to Arogya Mission Hospital',detail:'Chest pain on exertion, needs cardiology review'},
+  {id:'E9',mob:'9123456780',hosp:'h3',date:'2026-11-20',type:'diagnosis',title:'Pregnancy, 24 weeks',detail:'Routine antenatal check, all normal'},
+  {id:'E10',mob:'9123456780',hosp:'h3',date:'2026-11-20',type:'report',title:'Ultrasound',detail:'Single live foetus, growth normal for 24 weeks'},
+  {id:'E11',mob:'9123456780',hosp:'h3',date:'2026-11-20',type:'bill',title:'Ultrasound',amount:1800}],
+ transfers:[{id:'T1',mob:'9876543210',from:'h1',to:'h3',reason:'Chest pain on exertion, needs cardiology review',date:'2026-12-01',status:'pending'}],
+ appts:[{id:'A1021',doc:'d1',name:'Ramesh Kumar',mob:'9876543210',date:'',slot:'10:30'}],
+ rx:[{id:'R501',doc:'d1',mob:'9876543210',name:'Ramesh Kumar',meds:[['Metformin 500',30],['Paracetamol 650',10]],done:false}],
+ stock:{h1:mkStock([400,250,120,0,300,200,40,180,90,12]),h2:mkStock([150,60,0,90,120,0,25,140,200,0]),h3:mkStock([500,300,80,160,220,150,70,0,150,20])},
+ labs:[{id:'L1',mob:'9876543210',name:'Ramesh Kumar',hosp:'h3',test:'lipid',by:'d9',date:'2026-12-02',status:'collected'},{id:'L2',mob:'9123456780',name:'Sunita Patel',hosp:'h3',test:'cbc',by:'walk-in',date:'',status:'ordered'}],
+ photos:[],
+ adm:[],
+ seq:1200,upd:''
+};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fresh=()=>{const s=JSON.parse(JSON.stringify(seed));s.appts.forEach(a=>{if(!a.date)a.date=today()});s.labs.forEach(l=>{if(!l.date)l.date=today()});return s};
+let S;
+try{S=JSON.parse(localStorage.getItem('healweal2'))}catch(e){}
+if(!S||!S.hosp||!S.records||!S.labs)S=fresh();
+if(!S.photos)S.photos=[];if(!S.adm)S.adm=[];
+const nid=p=>p+Date.now().toString(36).slice(-5).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
+let cur=S.hosp[0]?.id,user=null;
+
+/* shared database: every hospital and phone sees the same rows */
+const COLS=['hosp','docs','patients','records','transfers','appts','rx','stock','labs','photos','adm'];
+let db=null,SERVER=false,staff=null,ptok={},pollT=0,prev='',LIVE=false,READY=false,last={},got=new Set(),loadT=0,rT=0;
+const sid=n=>String(n).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,150)||'x';
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v??null);
+function rows(k){
+ if(k==='patients')return Object.entries(S.patients).map(([id,p])=>[id,{...p}]);
+ if(k==='stock')return Object.entries(S.stock).flatMap(([h,ms])=>Object.entries(ms).map(([n,[q,p]])=>[sid(h+'__'+n),{h,name:n,q,p}]));
+ return S[k].map(o=>{const{id,...b}=o;if(k==='rx')b.meds=o.meds.map(([n,q])=>({n,q}));return[id,b]});
+}
+function fromDocs(k,docs){
+ if(k==='patients'){const o={};docs.forEach(d=>o[d.id]={...d.data()});return o}
+ if(k==='stock'){const o={};docs.forEach(d=>{const x=d.data();if(x.name&&x.h)(o[x.h]=o[x.h]||{})[x.name]=[+x.q||0,+x.p||0]});return o}
+ let a=docs.map(d=>({...d.data(),id:d.id}));
+ if(k==='rx')a=a.map(r=>({...r,meds:(r.meds||[]).map(m=>[m.n,m.q])}));
+ if(k==='appts')a=a.filter(x=>x.mob&&x.slot);
+ if(k==='hosp')a=a.filter(x=>x.name&&x.beds);
+ return a;
+}
+const dbst=(t,c)=>{const e=$('#dbst');e.textContent=t;e.className='dbst '+(c||'')};
+const q={};
+try{staff=JSON.parse(localStorage.getItem('hw-staff')||'null');if(staff&&staff.exp<Date.now())staff=null}catch(e){}
+try{ptok=JSON.parse(sessionStorage.getItem('hw-ptok')||'{}')}catch(e){}
+const authFor=m=>staff?staff.token:(ptok[m]||ptok[user]||'');
+async function srv(method,url,body,m,extra){
+ const h={'content-type':'application/json'},t=authFor(m);if(t)h.authorization='Bearer '+t;Object.assign(h,extra||{});
+ const r=await fetch(url,{method,headers:h,body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));
+ if(r.status===401&&staff){staff=null;try{localStorage.removeItem('hw-staff')}catch(e){}gate();toast('Staff login expired. Please log in again.')}
+ return{status:r.status,...j}}
+function put(path,body){
+ if(SERVER){const prevP=q[path]||Promise.resolve();const[c,id]=path.split('/');const m=body?(body.mob||(c==='patients'?id:'')):'';
+  const extra=c==='transfers'&&body&&ptok[body.mob]?{'x-consent':ptok[body.mob]}:null;
+  return q[path]=prevP.then(()=>srv(body?'PUT':'DELETE','/api/doc/'+c+'/'+encodeURIComponent(id),body?{data:body}:null,m,extra)).then(j=>{if(!j.ok){toast(j.error||'Could not save.');prev='';poll()}}).catch(()=>toast('Could not save. Check your connection.'))}
+ const prev=q[path]||Promise.resolve();
+ const ref=db.doc(path);
+ return q[path]=prev.then(()=>body?ref.set(body):ref.delete()).catch(e=>{
+  if(e&&e.code==='invalid_argument')toast('You have view-only access, so this change was not saved.');
+  else if(e&&e.code==='quota_exceeded')toast('The shared database is full. Remove old entries first.');
+  else toast('Could not save. Check your connection.');});}
+const save=()=>{
+ if(!LIVE){try{localStorage.setItem('healweal2',JSON.stringify(S))}catch(e){}return}
+ if(!READY){toast('Still loading shared data. Try again in a moment.');return}
+ COLS.forEach(k=>{const was=last[k]||{},now={};
+  rows(k).forEach(([id,b])=>{const j=stable(b);now[id]=j;if(was[id]!==j)put(k+'/'+id,b)});
+  Object.keys(was).forEach(id=>{if(!(id in now))put(k+'/'+id,null)});
+  last[k]=now});
+ const m=stable({upd:S.upd||''});if(last.meta!==m){last.meta=m;put('meta/info',{upd:S.upd||''})}
+};
+function applyServer(j){
+ if(j.same)return;prev=j.rev;
+ COLS.forEach(k=>{const docs=(j.data[k]||[]).map(d=>({id:d.id,data:()=>d.data}));S[k]=fromDocs(k,docs);
+  if(k==='appts')S.appts=S.appts.concat((j.data.slots||[]).map(d=>({...d.data,id:d.id,_slot:1})));
+  last[k]=Object.fromEntries(rows(k).map(([id,b])=>[id,stable(b)]))});
+ const mi=(j.data.meta||[]).find(d=>d.id==='info');S.upd=mi?String(mi.data.upd||''):'';last.meta=stable({upd:S.upd||''});
+ if(!cur&&S.hosp[0])cur=S.hosp[0].id;
+ if(!READY){READY=true;dbst('Live: shared with every HealWeal hospital','live')}
+ if(staff&&!gate.done)gate();rerender()}
+async function poll(){clearTimeout(pollT);
+ try{const h={},t=staff?staff.token:(ptok[user]||'');if(t)h.authorization='Bearer '+t;
+  const r=await fetch('/api/data?rev='+encodeURIComponent(prev),{headers:h,cache:'no-store'});const j=await r.json();
+  if(r.status===401&&staff){staff=null;try{localStorage.removeItem('hw-staff')}catch(e){}gate();prev=''}
+  else if(j.ok)applyServer(j)}
+ catch(e){if(READY)dbst('Connection lost. Retrying…','warn')}
+ pollT=setTimeout(poll,document.hidden?20000:5000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SERVER)poll()});
+function goServer(){
+ SERVER=true;LIVE=true;COLS.forEach(k=>S[k]=k==='patients'||k==='stock'?{}:[]);S.upd='';cur=undefined;
+ $('#reset').hidden=true;$('#aboutdata').textContent='Hospitals, doctors, patient files and transfers are kept in one HealWeal database on this server. Everyone sees beds, doctors and medicines. A patient sees only their own file, after OTP. Hospital staff log in to see and change everything.';
+ dbst('Connecting to the HealWeal server…');gate();all();poll()}
+function gate(){
+ const ok=!SERVER||!!staff;$('#staffwrap').hidden=!ok;$('#slogin').hidden=ok;$('#sbar').hidden=!(SERVER&&staff);
+ if(staff)$('#swho').textContent=staff.name+(staff.role==='admin'?' (admin)':'');
+ $$('.staffonly').forEach(e=>e.hidden=!ok);$$('.staffnote').forEach(e=>e.hidden=ok);
+ if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
+ $('#upanel').hidden=!(SERVER&&staff&&staff.role==='admin');if(!$('#upanel').hidden)users()}
+async function users(){const j=await srv('GET','/api/staff/users').catch(()=>({}));if(!j.ok)return;
+ $('#ulist').innerHTML=j.users.map(u=>`<li><b>${esc(u.user)}</b> <span class="tag ${u.role==='admin'?'b':''}">${u.role==='admin'?'Admin':'Staff'}</span> <span class="muted">${esc(u.name)}${u.h?' · '+esc(H(u.h).name):''}</span> ${u.user===staff.user?'':`<button class="chip sm" data-udel="${esc(u.user)}">Remove</button>`}</li>`).join('')}
+const editing=()=>{const a=document.activeElement;return a&&a.matches('input,select,textarea')&&!a.closest('#ov')};
+function rerender(){clearTimeout(rT);rT=setTimeout(()=>{if(editing()){pend=true;return}pend=false;all()},120)}
+let pend=false;document.addEventListener('focusout',()=>{if(pend)setTimeout(()=>{if(!editing()){pend=false;all()}},50)});
+function goLive(){
+ LIVE=true;COLS.forEach(k=>S[k]=k==='patients'||k==='stock'?{}:[]);S.upd='';user=null;cur=undefined;
+ $('#reset').hidden=true;$('#aboutdata').textContent='Hospitals, doctors, patient files and transfers are kept in one shared HealWeal database, so every hospital that opens this page sees the same data, live. Only staff with edit access can change it. Use test data only, never real patient details.';
+ dbst('Connecting to the shared HealWeal database…');all();
+ loadT=setTimeout(()=>dbst(got.size?'Shared data may be out of date. Reconnecting…':'Shared data can\'t be reached yet. Check your connection.','warn'),10000);
+ const done=(k,fresh)=>{if(fresh)got.add(k);if(got.size===COLS.length+1&&!READY){READY=true;clearTimeout(loadT);dbst('Live: shared with every HealWeal hospital','live')}};
+ const fail=e=>{clearTimeout(loadT);dbst(e&&e.code==='revoked'?'Shared data is no longer available on this page.':'Shared data stopped updating. Reopen the page to reconnect.','warn')};
+ COLS.forEach(k=>db.collection(k).onSnapshot(snap=>{
+  S[k]=fromDocs(k,snap.docs);const m={};snap.docs.forEach(d=>m[d.id]=stable(d.data()));
+  if(k==='appts'||k==='hosp')Object.keys(m).forEach(id=>{const b=d0(snap,id);if(k==='appts'&&!(b.mob&&b.slot)||k==='hosp'&&!(b.name&&b.beds))delete m[id]});
+  last[k]=m;if(!cur&&S.hosp[0])cur=S.hosp[0].id;done(k,!snap.metadata.fromCache);rerender()},fail));
+ db.doc('meta/info').onSnapshot(s=>{S.upd=s.exists?String(s.data().upd||''):'';last.meta=stable({upd:S.upd});done('meta',!s.metadata.fromCache);rerender()},fail);
+}
+const d0=(snap,id)=>snap.docs.find(d=>d.id===id).data();
+if(window.claude&&typeof claude.use==='function')claude.use('db').then(x=>{if(x&&!SERVER){db=x;goLive()}}).catch(()=>{});
+/* book a slot without two phones taking the same one */
+async function claimSlot(a){
+ if(!LIVE)return !S.appts.some(x=>x.doc===a.doc&&x.date===a.date&&x.slot===a.slot);
+ if(SERVER){const{id,...body}=a;try{const j=await srv('PUT','/api/doc/appts/'+encodeURIComponent(id)+'?create=1',{data:body},a.mob);if(j.status===409)return false;if(!j.ok){toast(j.error||'Could not book.');return null}return true}catch(e){toast('Could not book. Check your connection.');return null}}
+ const ref=db.doc('appts/'+a.id);
+ try{const l=await ref.acquire({holder:a.tok,ttlMs:8000});if(!l.acquired)return false;
+  const s=await ref.get();const b=s.exists?s.data():null;if(b&&b.mob)return false;
+  const {id,...body}=a;await ref.set(body);return true}
+ catch(e){toast(e&&e.code==='invalid_argument'?'You have view-only access, so this booking was not saved.':'Could not book. Check your connection.');return null}
+}
+const H=id=>S.hosp.find(h=>h.id===id)||{name:'Unknown hospital',city:'',beds:{general:[0,0],special:[0,0],icu:[0,0],vent:[0,0]}};
+const D=id=>S.docs.find(d=>d.id===id)||{name:'Doctor',q:'',h:''};
+const RT=(h,k)=>+((h.rates||{})[k]??RATE0[k]);
+const mapUrl=h=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([h.name,h.addr,h.city].filter(Boolean).join(', '));
+const telOf=h=>String(h.phone||'').replace(/[^\d+]/g,'');
+const hlink=(h,cls)=>`<a class="${cls||''}" href="${esc(mapUrl(h))}" target="_blank" rel="noopener" title="Directions to ${esc(h.name)}">${esc(h.name)}</a>`;
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const stockOf=h=>S.stock[h]||{};
+const DAY=864e5,WN=k=>(WARDS.find(w=>w[0]===k)||['','Ward'])[1];
+const CATS=[['room','Room'],['lab','Lab tests'],['med','Medicines'],['opd','Consultation'],['proc','Procedures / OT'],['other','Other']];
+const CN=k=>(CATS.find(c=>c[0]===k)||['','Other'])[1];
+const catOf=r=>r.cat||(/^Room/i.test(r.title)?'room':/^Lab/i.test(r.title)?'lab':/^Medicines/i.test(r.title)?'med':/OPD|consult/i.test(r.title)?'opd':'other');
+const BS={free:'Free',occ:'Occupied',clean:'Being cleaned',res:'Reserved'};
+function bmap(h,k){h.bm=h.bm||{};if(!h.bm[k]){const o=h.beds[k][1],m={};for(let i=1;i<=o;i++)m[i]={s:'occ'};h.bm[k]=m}return h.bm[k]}
+function syncBeds(h,k){const m=bmap(h,k),t=h.beds[k][0];Object.keys(m).forEach(i=>{if(+i>t||!m[i]||m[i].s==='free')delete m[i]});h.beds[k][1]=Object.keys(m).length}
+const bview=(h,k)=>(h.bm&&h.bm[k])||Object.fromEntries(Array.from({length:h.beds[k][1]},(_,i)=>[i+1,{s:'occ'}]));
+const bedAt=(h,k,i)=>bview(h,k)[i]||{s:'free'};
+function freeBed(h,k){for(let i=1;i<=h.beds[k][0];i++)if(bedAt(h,k,i).s==='free')return i;return 0}
+const stay=a=>Math.max(1,Math.ceil(((a.out?new Date(a.out):new Date())-new Date(a.in))/DAY));
+const extras=a=>S.records.filter(r=>r.type==='bill'&&r.mob===a.mob&&r.hosp===a.h&&!(r.cat==='room'&&r.adm===a.id)&&(r.adm===a.id||(!r.adm&&r.date>=a.in.slice(0,10)&&(!a.out||r.date<=a.out.slice(0,10)))));
+function billOf(a){const days=stay(a),room=days*(+a.rate||0),ex=extras(a),other=ex.reduce((s,r)=>s+(+r.amount||0),0);return{days,room,ex,other,total:room+other}}
+function admit(h,k,i,o){
+ if(!S.patients[o.mob])S.patients[o.mob]={name:o.name,age:'',gender:'',blood:'',allergies:''};
+ const a={id:nid('M'),h:h.id,ward:k,bed:i,mob:o.mob,name:o.name||S.patients[o.mob].name,doc:o.doc||'',reason:o.reason||'',in:new Date().toISOString(),rate:RT(h,k),status:'in'};
+ S.adm.push(a);bmap(h,k)[i]={s:'occ',adm:a.id};syncBeds(h,k);
+ S.records.push({id:nid('E'),mob:a.mob,hosp:h.id,date:today(),type:'admission',title:o.title||('Admitted to '+WN(k)+', bed '+i),detail:a.reason});
+ stamp();return a}
+const stamp=()=>{const d=new Date();S.upd=d.toLocaleDateString('en-IN')+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
+const linesOf=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf('-');return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l,'']});
+const PK=[['building','Building and entrance'],['reception','Reception'],['general','General ward'],['special','Special room'],['icu','ICU'],['vent','Ventilator bed'],['ot','Operation theatre'],['other','Other']];
+const PKN=k=>(PK.find(x=>x[0]===k)||['','Photo'])[1];
+const psrc=p=>p.data&&/^data:image\/(jpeg|png|webp);base64,/.test(p.data)?p.data:'/api/photo/'+encodeURIComponent(p.id);
+const photosOf=h=>S.photos.filter(p=>p.h===h).sort((a,b)=>PK.findIndex(x=>x[0]===a.kind)-PK.findIndex(x=>x[0]===b.kind)||(a.ts||0)-(b.ts||0));
+function readImg(file,max,q){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=()=>no(new Error('read'));fr.onload=()=>{const im=new Image();im.onerror=()=>no(new Error('image'));im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)})}
+let need='icu';
+const fmtDate=s=>{const[y,m,d]=String(s).split('-').map(Number);return y?new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''};
+const rupee=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+
+/* splash */
+const hideSplash=()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').hidden=true,520)};
+$('#skip').addEventListener('click',hideSplash);$('#splash').addEventListener('click',e=>{if(e.target.id!=='skip')hideSplash()});
+setTimeout(hideSplash,matchMedia('(prefers-reduced-motion: reduce)').matches?600:2200);
+
+/* selects */
+function bdocs(){const h=$('#bhosp').value,v=$('#bdoc').value,L=S.docs.filter(d=>d.h===h);$('#bdoc').innerHTML=L.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} · ${esc(d.q)}</option>`).join('')||'<option value="">No doctors in this hospital yet</option>';if(v&&L.some(d=>d.id===v))$('#bdoc').value=v}
+function fillSelects(){
+ const ho=S.hosp.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
+ {const v=$('#uh').value;$('#uh').innerHTML='<option value="">All hospitals</option>'+ho;$('#uh').value=v}
+ ['#ahosp','#dh','#rh','#tfrom','#tin','#lh','#labh','#phosp','#ph','#bmh'].forEach(s=>{const v=$(s).value;$(s).innerHTML=ho;if(v&&S.hosp.some(h=>h.id===v))$(s).value=v});
+ const tv=$('#tto').value;$('#tto').innerHTML=ho;const td=S.hosp[2]||S.hosp[1]||S.hosp[0];$('#tto').value=tv&&S.hosp.some(h=>h.id===tv)?tv:(td?td.id:'');
+ {const v=$('#rph').value;$('#rph').innerHTML='<option value="all">All hospitals</option>'+ho;$('#rph').value=v&&(v==='all'||S.hosp.some(h=>h.id===v))?v:'all'}
+ const dv=$('#dhosp').value;$('#dhosp').innerHTML='<option value="all">All hospitals</option>'+ho;$('#dhosp').value=dv||'all';
+ const docs=S.docs.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} · ${esc(H(d.h).name)}</option>`).join('');
+ {const v=$('#ddoc').value;$('#ddoc').innerHTML=docs;if(v)$('#ddoc').value=v}
+ {const v=$('#bhosp').value;$('#bhosp').innerHTML=ho;if(v&&S.hosp.some(h=>h.id===v))$('#bhosp').value=v;bdocs()}
+ $('#medlist').innerHTML=[...new Set(Object.values(S.stock).flatMap(o=>Object.keys(o)))].map(m=>`<option value="${esc(m)}">`).join('');
+}
+$('#dis').innerHTML='<option value="all">All illnesses</option>'+DIS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+const topt=LABTESTS.map(t=>`<option value="${t.k}">${esc(t.n)} · ₹${t.p}</option>`).join('');$('#ltest').innerHTML=topt;$('#lotest').innerHTML=topt;
+$('#lcat').innerHTML=LABTESTS.map(t=>`<tr><td>${esc(t.n)}</td><td>${esc(t.t)}</td><td class="n">₹${t.p}</td></tr>`).join('');
+$('#hfac').innerHTML=FAC.map(([k,n])=>`<label><input type="checkbox" value="${k}" ${['emergency','pharmacy','lab'].includes(k)?'checked':''}>${n}</label>`).join('');
+$('#afac').innerHTML=FAC.map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}</label>`).join('');
+$('#pk').innerHTML=PK.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('#bmw').innerHTML=WARDS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('#need').innerHTML=WARDS.map(([k,n])=>`<button class="chip" data-need="${k}" aria-pressed="${k===need}">${n}</button>`).join('');
+$('#ddis').innerHTML=DIS.map(([k,n])=>`<label><input type="checkbox" value="${k}">${n}</label>`).join('');
+
+/* beds */
+function picker(){$('#picker').innerHTML=S.hosp.map(h=>`<button class="chip" data-h="${esc(h.id)}" aria-pressed="${h.id===cur}">${esc(h.name)}</button>`).join('')}
+function board(){
+ if(!S.hosp.some(h=>h.id===cur))cur=S.hosp[0]?.id;
+ if(!cur){$('#board').innerHTML='<p class="muted">'+(LIVE&&!READY?'Loading hospitals…':'No hospitals yet. Add the first one in Staff → Admin.')+'</p>';$('#hname').textContent='';$('#depts').innerHTML='';$('#sum').innerHTML='';$('#upd').textContent='';$('#hcard').innerHTML='';$('#gal').innerHTML='';return}
+ const h=H(cur);let T=0,O=0;WARDS.forEach(([k])=>{T+=h.beds[k][0];O+=h.beds[k][1]});
+ const pc=T?Math.round(O/T*100):0,C=2*Math.PI*48,icuF=h.beds.icu[0]-h.beds.icu[1];
+ const st=T-O<=0?['full','Full: no bed free']:icuF<=0?['warn','ICU full']:pc>=85?['warn','Nearly full']:['','Accepting patients'];
+ $('#hcard').innerHTML=`<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${pc}% of beds occupied"><circle class="bg" cx="60" cy="60" r="48"/><circle class="fg ${pc>=85?'hi':''}" cx="60" cy="60" r="48" transform="rotate(-90 60 60)" stroke-dasharray="${(C*pc/100).toFixed(1)} ${C.toFixed(1)}"/><text x="60" y="64" text-anchor="middle">${pc}%</text><text class="s" x="60" y="82" text-anchor="middle">occupied</text></svg>
+ <div class="hmeta"><h3>${hlink(h,'hn')}</h3><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.phone?' · '+esc(h.phone):''}</span> <span class="pill ${st[0]}">${st[1]}</span>
+ <div class="minis">${WARDS.map(([k,n])=>{const f=h.beds[k][0]-h.beds[k][1];return `<div><b class="${f>0?'':'full'}">${f}</b><span>${n} free</span><em>${rupee(RT(h,k))}/day</em></div>`}).join('')}</div>
+ ${h.about?`<p class="about">${esc(h.about)}</p>`:''}
+ ${(h.fac||[]).length?`<div class="facs">${h.fac.map(f=>`<span>${esc(FN(f))}</span>`).join('')}</div>`:''}
+ <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call hospital</a>`:''}</div>`;
+ const ph=photosOf(h.id);
+ $('#gal').innerHTML=ph.length?ph.map(p=>`<button class="gfig" type="button" data-photo="${esc(p.id)}"><img src="${esc(psrc(p))}" alt="${esc(PKN(p.kind)+(p.cap?': '+p.cap:''))}" loading="lazy"><span><b>${esc(PKN(p.kind))}</b>${esc(p.cap||'')}</span></button>`).join(''):`<div class="empty">No photos of ${esc(h.name)} yet. Hospital staff can add building and room photos in Staff → Admin → Hospital photos.</div>`;
+ $('#board').innerHTML=WARDS.map(([k,n])=>{const[t,o]=h.beds[k],f=t-o,rp=ph.find(p=>p.kind===k);
+  return `<div class="ward ${k}"><header><div><h3 style="margin:0">${n}</h3><span class="muted">${o} of ${t} occupied</span> · <span class="rate">${rupee(RT(h,k))}/day</span>${rp?` <button class="chip sm" type="button" data-photo="${esc(rp.id)}">See room photo</button>`:''}</div><div class="big ${f>0?'':'full'}">${f}<small> free</small></div></header><div class="wbar"><i style="width:${t?(f/t*100).toFixed(1):0}%"></i></div><div class="cells" aria-hidden="true">${Array.from({length:t},(_,i)=>{const st=bedAt(h,k,i+1).s;return `<i class="${st==='free'?'f':st==='clean'?'c':st==='res'?'r':''}" title="${n} bed ${i+1}: ${BS[st]||'Occupied'}">${i+1}</i>`}).join('')}</div></div>`}).join('');
+ $('#cap').innerHTML=S.hosp.map(x=>{let t=0,o=0;Object.values(x.beds).forEach(([a,b])=>{t+=a;o+=b});const q=t?o/t*100:0;return `<div class="caprow"><div class="capn">${hlink(x)}<span>${t-o} free of ${t}</span></div><div class="capb" role="img" aria-label="${Math.round(q)}% occupied"><i style="width:${q.toFixed(1)}%"></i></div></div>`}).join('');
+ findBed();
+ $('#hname').textContent=h.name+', '+h.city;
+ $('#depts').innerHTML=((h.depts&&h.depts.length)?h.depts:DEPTS).map(([a,b])=>`<div class="dept"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+`<div class="dept"><b>${S.docs.filter(d=>d.h===cur).length} doctors</b><span>${esc(h.phone||'')}</span></div>`;
+ $('#upd').textContent=S.upd?'Last updated '+S.upd:'';
+ $('#sum').innerHTML=S.hosp.map(x=>`<tr><td><b>${hlink(x)}</b><br><span class="muted">${esc(x.city)}</span></td>${WARDS.map(([k])=>{const f=x.beds[k][0]-x.beds[k][1];return `<td class="n ${f?'':'full'}">${f?f+' free':'Full'}</td>`}).join('')}</tr>`).join('');
+}
+function findBed(){
+ const n=(WARDS.find(w=>w[0]===need)||WARDS[0])[1];
+ const list=S.hosp.map(h=>({h,f:h.beds[need][0]-h.beds[need][1]})).sort((a,b)=>b.f-a.f);
+ $('#findbed').innerHTML=list.map(({h,f})=>`<li><b>${hlink(h)}</b> <span class="tag ${f>0?'g':'r'}">${f>0?f+' free':'Full'}</span><br><span class="muted">${esc(h.city)} · ${n} ${rupee(RT(h,need))}/day</span><br><a class="chip sm" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">Directions</a> ${telOf(h)?`<a class="chip sm" href="tel:${esc(telOf(h))}">Call</a>`:''}</li>`).join('')||'<li class="muted">No hospitals yet.</li>';
+}
+function stats(){
+ const free=k=>S.hosp.reduce((s,h)=>s+h.beds[k][0]-h.beds[k][1],0);
+ const all=WARDS.reduce((s,[k])=>s+free(k),0),td=S.appts.filter(a=>a.date===today()).length,pend=S.transfers.filter(t=>t.status==='pending').length;
+ $('#stats').innerHTML=`<div class="stat"><b>${all}</b><span>free beds across ${S.hosp.length} hospitals</span></div><div class="stat ${free('icu')<5?'hot':''}"><b>${free('icu')}</b><span>free ICU beds</span></div><div class="stat ${free('vent')<5?'hot':''}"><b>${free('vent')}</b><span>free ventilators</span></div><div class="stat"><b>${td}</b><span>appointments today</span></div><div class="stat"><b>${pend}</b><span>transfers waiting</span></div>`;
+}
+function aov(){
+ $('#aov').innerHTML=S.hosp.map(h=>{let t=0,o=0;Object.values(h.beds).forEach(([a,b])=>{t+=a;o+=b});const p=t?Math.round(o/t*100):0,ic=h.beds.icu,ip=ic[0]?Math.round(ic[1]/ic[0]*100):0,ap=S.appts.filter(a=>a.date===today()&&D(a.doc).h===h.id).length,inc=S.transfers.filter(x=>x.to===h.id&&x.status==='pending').length;
+  return `<div class="ovc"><b>${esc(h.name)}</b><div class="muted">Overall occupancy ${p}%</div><div class="meter"><i class="${p>=85?'hi':''}" style="width:${p}%"></i></div><div class="muted">ICU occupancy ${ip}%</div><div class="meter"><i class="${ip>=85?'hi':''}" style="width:${ip}%"></i></div><div class="muted">${ap} appointment${ap===1?'':'s'} today · ${inc} incoming transfer${inc===1?'':'s'}</div></div>`}).join('');
+}
+
+/* doctors and booking */
+function doctors(){
+ const k=$('#dis').value,hq=$('#dhosp').value,q=$('#dq').value.trim().toLowerCase();
+ const list=S.docs.filter(d=>(k==='all'||d.dis.includes(k))&&(hq==='all'||d.h===hq)&&(!q||d.name.toLowerCase().includes(q)||d.q.toLowerCase().includes(q)));
+ $('#doclist').innerHTML=`<p class="muted" style="margin:12px 0 0">${list.length} doctor${list.length===1?'':'s'} found</p>`+(list.map(d=>{const fs=SLOTS.length-S.appts.filter(a=>a.doc===d.id&&a.date===today()).length;
+  return `<div class="doc"><div class="av">${esc(d.name.replace(/^Dr\.?\s*/,'')[0]||'D')}</div><div><b>${esc(d.name)}</b><span>${esc(d.q)} · ${esc(H(d.h).name)}<br>${esc(d.t)} · <span class="tag ${fs?'g':'r'}">${fs} slots today</span></span></div><button class="btn" data-book="${esc(d.id)}">Book</button></div>`}).join('')||'<p class="muted">No doctor matches. Try another illness or clear the search.</p>');
+}
+function slots(){
+ const doc=$('#bdoc').value,date=$('#bdate').value,taken=S.appts.filter(a=>a.doc===doc&&a.date===date).map(a=>a.slot),keep=$('#bslot').value;
+ $('#bslot').innerHTML=SLOTS.map(s=>`<option value="${s}" ${taken.includes(s)?'disabled':''}>${s}${taken.includes(s)?' (booked)':''}</option>`).join('');
+ const first=SLOTS.find(s=>!taken.includes(s));$('#bslot').value=keep&&!taken.includes(keep)?keep:(first||'');
+}
+
+/* patient file */
+function patientFile(m,opts={}){
+ const p=S.patients[m],recs=S.records.filter(r=>r.mob===m).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ if(!p&&!recs.length&&!S.labs.some(l=>l.mob===m))return '<p class="muted">No HealWeal file for this number yet.</p>';
+ const hs=[...new Set(recs.map(r=>r.hosp))].map(id=>H(id).name);
+ const bills=recs.filter(r=>r.type==='bill').reduce((s,r)=>s+(+r.amount||0),0);
+ const meds=[...new Set(recs.filter(r=>r.type==='medicine').map(r=>r.title))];
+ return `<div class="prof"><div><small>Patient</small><b>${esc(p?.name||'Unknown')}</b></div><div><small>Age, gender</small><b>${esc(p?.age||'—')}, ${esc(p?.gender||'—')}</b></div><div><small>Blood group</small><b>${esc(p?.blood||'—')}</b></div><div><small>Allergies</small><b class="${p?.allergies?'full':''}">${esc(p?.allergies||'None known')}</b></div></div>
+ <p class="muted" style="margin:0 0 6px">Visited: ${hs.map(esc).join(', ')||'—'}</p>
+ ${meds.length?`<p style="margin:0 0 10px"><b>Current medicines:</b> ${meds.map(esc).join(', ')}</p>`:''}
+ ${(()=>{const pl=S.labs.filter(l=>l.mob===m&&l.status!=='ready');return pl.length?`<p style="margin:0 0 10px"><b>Tests in progress:</b> ${pl.map(l=>esc(LT(l.test).n)+' at '+esc(H(l.hosp).name)+' ('+LSTEP[lstep(l.status)][1]+')').join('; ')}</p>`:''})()}
+ <ul class="tl">${recs.map(r=>`<li class="${r.type}"><span class="d">${fmtDate(r.date)} · ${esc(H(r.hosp).name)}</span> <span class="tag ${r.type==='transfer'?'b':''}">${TYPES[r.type]||esc(r.type)}</span><br><b>${esc(r.title)}</b>${r.type==='bill'?` <span class="tag">${rupee(r.amount||0)}</span>`:''}${r.detail?`<p>${esc(r.detail)}</p>`:''}</li>`).join('')}</ul>
+ <p style="margin:6px 0 0"><b>Total billed:</b> ${rupee(bills)}</p>${bills?`<p class="muted" style="margin:2px 0 0">${CATS.map(([k,n])=>{const v=recs.filter(r=>r.type==='bill'&&catOf(r)===k).reduce((s,r)=>s+(+r.amount||0),0);return v?n+' '+rupee(v):''}).filter(Boolean).join(' · ')}</p>`:''}`;
+}
+function openFile(m,title){
+ $('#dlgt').textContent=title||('Health file · +91 '+m);
+ $('#dlgb').innerHTML=patientFile(m);
+ try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}
+}
+$('#dlgclose').addEventListener('click',()=>$('#dlg').close());
+function record(){
+ const box=$('#record');
+ if(!user){box.innerHTML='<h3>Your file</h3><p class="muted">After OTP verification your full timeline appears here: every report, diagnosis, medicine and bill from every HealWeal hospital.</p>';return}
+ const ap=S.appts.filter(a=>a.mob===user).sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot));
+ box.innerHTML=`<h3>Your file <span class="tag g">+91 ${esc(user)}</span></h3>
+ <h3 style="font-size:16px;margin-top:12px">Appointments</h3><ul class="list">${ap.map(a=>`<li><b>${esc(D(a.doc).name)}</b> · ${fmtDate(a.date)}, ${esc(a.slot)} <span class="tag">${esc(a.tok||a.id)}</span> ${a.date>=today()?`<button class="chip sm" data-cancel="${esc(a.id)}">Cancel</button>`:''}</li>`).join('')||'<li class="muted">No appointments</li>'}</ul>
+ <h3 style="font-size:16px;margin-top:14px">Lab tests</h3><ul class="list">${S.labs.filter(l=>l.mob===user).sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{const i=lstep(l.status);return `<li><b>${esc(LT(l.test).n)}</b> · ${esc(H(l.hosp).name)} <span class="tag ${l.status==='ready'?'g':'b'}">${LSTEP[i][1]}</span><div class="lsteps">${LSTEP.map((_,j)=>`<i class="${j<=i?(i===3?'ok':'on'):''}"></i>`).join('')}</div></li>`}).join('')||'<li class="muted">No lab tests</li>'}</ul>
+ <h3 style="font-size:16px;margin-top:14px">Health timeline</h3>${patientFile(user)}
+ <button class="btn ghost" id="logout">Log out</button>`;
+}
+
+/* staff panels */
+function admin(){
+ const h=H($('#ahosp').value);
+ const fv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||''};fv('#aname',h.name);fv('#aaddr',h.addr);fv('#acity',h.city);fv('#aphone',h.phone);fv('#adepts',(h.depts||[]).map(d=>d[0]+(d[1]?' - '+d[1]:'')).join('\n'));fv('#aprices',(h.prices||[]).map(d=>d[0]+' - '+d[1]).join('\n'));
+ $('#abeds').innerHTML=WARDS.map(([k,n])=>{const[t,o]=h.beds[k];return `<tr><td>${n}</td><td><input type="number" min="0" max="200" id="t-${k}" value="${t}" aria-label="${n} total"></td><td class="n">${o}</td><td><input type="number" min="0" id="r-${k}" value="${RT(h,k)}" aria-label="${n} charge per day"></td><td class="n">${t-o}</td></tr>`}).join('');
+ $$('#afac input').forEach(i=>i.checked=(h.fac||[]).includes(i.value));
+ if(document.activeElement!==$('#aabout'))$('#aabout').value=h.about||'';
+ plist();
+}
+function docPanel(){
+ const id=$('#ddoc').value,ap=S.appts.filter(a=>a.doc===id).sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot));
+ $('#dappts').innerHTML=ap.map(a=>`<li><b>${esc(a.name)}</b> <span class="tag">${fmtDate(a.date)} · ${esc(a.slot)}</span><br><span class="muted">Mobile ${esc(a.mob)}</span><br><button class="chip sm" data-file="${esc(a.mob)}">Open history</button> <button class="chip sm" data-rx="${esc(a.mob)}|${esc(a.name)}">Prescribe or order test</button></li>`).join('')||'<li class="muted">No appointments</li>';
+}
+function pharm(){
+ const ph=$('#phosp').value,st=stockOf(ph);
+ $('#pq').innerHTML=S.rx.filter(r=>(D(r.doc).h||'')===ph).reverse().map(r=>{
+  const rows=r.meds.map(([m,q])=>{const s=st[m];const ok=s&&s[0]>=q;const alt=ok||r.done?[]:S.hosp.filter(x=>x.id!==ph&&(stockOf(x.id)[m]||[0])[0]>=q).map(x=>x.name);return `<div>${esc(m)} × ${q} ${r.done?'':`<span class="tag ${ok?'g':'r'}">${ok?'In stock':'Out of stock'}</span>`}${alt.length?`<br><span class="muted">Available at ${alt.map(esc).join(', ')}</span>`:''}</div>`}).join('');
+  return `<li><b>${esc(r.name)}</b> <span class="tag">${esc(r.id)}</span><br><span class="muted">${esc(D(r.doc).name)} · ${esc(r.mob)}</span>${rows}${r.done?'<span class="tag g">Billed, medicines given</span>':`<button class="btn" data-fill="${esc(r.id)}" style="margin-top:8px">Prepare medicines and bill</button>`}</li>`}).join('')||'<li class="muted">No prescriptions</li>';
+ $('#stock').innerHTML=Object.entries(st).sort((a,b)=>a[0].localeCompare(b[0])).map(([m,[q,p]])=>`<tr><td>${esc(m)}${q>0&&q<50?' <span class="tag r">Low</span>':''}</td><td class="n ${q?'':'full'}">${q}</td><td class="n">₹${esc(p)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No medicines yet. Add stock below.</td></tr>';
+}
+function finder(){
+ const q=$('#mq').value.trim().toLowerCase();
+ if(!q){$('#mres').innerHTML='<li class="muted">Type a medicine name, for example Paracetamol or Insulin.</li>';return}
+ const names=[...new Set(Object.values(S.stock).flatMap(o=>Object.keys(o)))].filter(m=>m.toLowerCase().includes(q)).sort();
+ $('#mres').innerHTML=names.map(m=>{const at=S.hosp.map(h=>({h,s:stockOf(h.id)[m]})).filter(x=>x.s);
+  return `<li><b>${esc(m)}</b>${at.map(({h,s})=>`<div>${hlink(h)} <span class="tag ${s[0]>0?'g':'r'}">${s[0]>0?s[0]+' in stock':'Out of stock'}</span> <span class="muted">₹${esc(s[1])}/unit</span></div>`).join('')}</li>`}).join('')||'<li class="muted">No HealWeal medical store has this medicine.</li>';
+}
+function labUI(){const t=LT($('#ltest').value),h=H($('#lh').value);$('#linfo').textContent=`${t.n}: ₹${t.p}, report in ${t.t}. Sample is collected at ${h.name}.`}
+function labPanel(){
+ const h=$('#labh').value,L=S.labs.filter(l=>l.hosp===h);
+ $('#lstat').innerHTML=LSTEP.map(([k,n])=>`<div><b>${L.filter(l=>l.status===k).length}</b><span>${n}</span></div>`).join('');
+ const nxt={ordered:['collected','Sample collected'],collected:['processing','Start test']};
+ $('#lq').innerHTML=L.sort((a,b)=>lstep(a.status)-lstep(b.status)||b.date.localeCompare(a.date)).map(l=>{const i=lstep(l.status),t=LT(l.test);
+  return `<li><b>${esc(l.name)}</b> <span class="tag">${esc(l.id)}</span> <span class="tag ${l.status==='ready'?'g':'b'}">${LSTEP[i][1]}</span><br><span class="muted">${esc(t.n)} · ${fmtDate(l.date)} · ${l.by==='walk-in'?'Walk-in':esc(D(l.by).name)} · +91 ${esc(l.mob)}</span>
+  <div class="lsteps">${LSTEP.map((_,j)=>`<i class="${j<=i?(i===3?'ok':'on'):''}"></i>`).join('')}</div>
+  ${nxt[l.status]?`<button class="chip sm" data-lnext="${esc(l.id)}">${nxt[l.status][1]}</button> `:''}${l.status==='processing'?`<button class="chip sm" data-lres="${esc(l.id)}">Enter results</button> `:''}<button class="chip sm" data-file="${esc(l.mob)}">Open file</button></li>`}).join('')||'<li class="muted">No tests in this lab.</li>';
+}
+function resForm(id){const l=S.labs.find(x=>x.id===id);if(!l)return;const t=LT(l.test);
+ $('#lres').innerHTML=`<h3>Results: ${esc(t.n)}</h3><p class="muted" style="margin-top:0">${esc(l.name)} · +91 ${esc(l.mob)} · ${esc(H(l.hosp).name)}</p><form id="lrf" data-id="${esc(l.id)}">${t.f.map(([n,u,a,b],i)=>`<label for="lv${i}">${esc(n)}${u?' ('+esc(u)+')':''}${a!=null?` <span class="muted">normal ${a}–${b}</span>`:''}</label><input id="lv${i}" ${a!=null?'inputmode="decimal"':''} required>`).join('')}<label for="lnote">Note for doctor</label><textarea id="lnote" placeholder="Optional"></textarea><button class="btn" type="submit">Publish report and bill ₹${t.p}</button></form>`;
+ $('#lv0').focus({preventScroll:true})}
+function plist(){const h=$('#ph').value,L=photosOf(h);
+ $('#plist').innerHTML=L.map(p=>`<figure><img src="${esc(psrc(p))}" alt="${esc(PKN(p.kind))}" loading="lazy"><figcaption><b>${esc(PKN(p.kind))}</b>${p.cap?'<br>'+esc(p.cap):''}<br><button class="chip sm" type="button" data-pdel="${esc(p.id)}">Remove</button></figcaption></figure>`).join('')||'<p class="muted">No photos for this hospital yet.</p>'}
+function openPhoto(id){const p=S.photos.find(x=>x.id===id);if(!p)return;
+ $('#dlgt').textContent=PKN(p.kind)+' · '+H(p.h).name;
+ $('#dlgb').innerHTML=`<img class="big" src="${esc(psrc(p))}" alt="${esc(PKN(p.kind))}">${p.cap?`<p>${esc(p.cap)}</p>`:''}`;
+ try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
+let selBed=0;
+function bedMgr(){
+ const h=H($('#bmh').value),k=$('#bmw').value||'general';if(!h.id){$('#bmgrid').innerHTML='';return}
+ const t=h.beds[k][0];
+ $('#bmgrid').innerHTML=Array.from({length:t},(_,j)=>{const i=j+1,b=bedAt(h,k,i),a=b.adm&&S.adm.find(x=>x.id===b.adm);const cls=b.s==='free'?'free':b.s==='clean'?'clean':b.s==='res'?'res':'occ';
+  return `<button class="bt ${cls}" type="button" data-bed="${i}" aria-pressed="${i===selBed}" aria-label="Bed ${i}: ${BS[b.s]||'Occupied'}${a?', '+esc(a.name):''}"><b>${i}</b><small>${a?esc(a.name.split(' ')[0]):esc(BS[b.s]||'Occupied')}</small></button>`}).join('')||'<p class="muted">This ward has no beds. Set the total in Admin.</p>';
+ const L=S.adm.filter(a=>a.h===h.id&&a.status==='in').sort((a,b)=>a.in.localeCompare(b.in));
+ $('#bmlist').innerHTML=L.map(a=>{const b=billOf(a);return `<li><b>${esc(a.name)}</b> <span class="tag">${esc(WN(a.ward))} · bed ${a.bed}</span><br><span class="muted">Since ${fmtDate(a.in.slice(0,10))} · ${b.days} day${b.days>1?'s':''} · bill so far ${rupee(b.total)}</span><br><button class="chip sm" type="button" data-goto="${esc(a.ward)}|${a.bed}">Open bed</button></li>`}).join('')||'<li class="muted">No patients admitted in this hospital.</li>';
+ if(selBed>t)selBed=0;bedPanel()}
+function bedPanel(){
+ const h=H($('#bmh').value),k=$('#bmw').value,i=selBed,box=$('#bmp');
+ if(!i||!h.id){box.innerHTML='<p class="muted" style="margin:0">Tap a bed to admit a patient, add charges, discharge with a final bill, or change its status.</p>';return}
+ const b=bedAt(h,k,i),a=b.adm&&S.adm.find(x=>x.id===b.adm&&x.status==='in'),head=`<h3>${esc(WN(k))} · bed ${i} <span class="tag">${BS[b.s]||'Occupied'}</span></h3>`;
+ if(a){const bl=billOf(a),pr=(h.prices||[]);
+  box.innerHTML=head+`<p style="margin:0"><b>${esc(a.name)}</b> · +91 ${esc(a.mob)}${a.doc?' · '+esc(D(a.doc).name):''}</p><p class="muted" style="margin:2px 0 8px">Admitted ${fmtDate(a.in.slice(0,10))} · ${bl.days} day${bl.days>1?'s':''} × ${rupee(a.rate)}${a.reason?' · '+esc(a.reason):''}</p>
+  <table class="bill"><tr><td>Room (${bl.days} × ${rupee(a.rate)})</td><td>${rupee(bl.room)}</td></tr>${bl.ex.map(r=>`<tr><td>${esc(r.title)} <span class="muted">${esc(CN(catOf(r)))}</span></td><td>${rupee(r.amount||0)}</td></tr>`).join('')}<tr class="tot"><td>Bill so far</td><td>${rupee(bl.total)}</td></tr></table>
+  <form id="chf"><h3 style="font-size:16px">Add a charge</h3>${pr.length?`<label for="chp">From price list</label><select id="chp"><option value="">Choose…</option>${pr.map((x,j)=>`<option value="${j}">${esc(x[0])} · ${rupee(x[1])}</option>`).join('')}</select>`:''}
+  <div class="row"><div><label for="cht">Item</label><input id="cht" required maxlength="80" placeholder="Doctor visit"></div><div><label for="cha">Amount (₹)</label><input id="cha" type="number" min="1" required></div><div><label for="chc">Type</label><select id="chc">${CATS.filter(c=>c[0]!=='room').map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></div></div>
+  <button class="btn" type="submit">Add to bill</button></form>
+  <p><button class="chip sm" type="button" data-file="${esc(a.mob)}">Open health file</button> <button class="btn red" type="button" data-act="dis">Discharge and final bill</button></p>`;return}
+ if(b.s==='occ'){box.innerHTML=head+'<p class="muted">Occupied, but no patient file is linked to this bed.</p><button class="chip sm" type="button" data-act="clean">Mark as being cleaned</button> <button class="chip sm" type="button" data-act="free">Mark free</button>';return}
+ const docs=S.docs.filter(d=>d.h===h.id);
+ box.innerHTML=head+(b.s==='clean'?'<p><button class="btn" type="button" data-act="free">Cleaning done: mark free</button></p>':'')+
+ `<form id="admf"><h3 style="font-size:16px">Admit a patient to this bed</h3><div class="row"><div><label for="admm">Patient mobile</label><input id="admm" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required></div><div><label for="admn">Name</label><input id="admn" required maxlength="80"></div></div>
+ <div class="row"><div><label for="admd">Doctor</label><select id="admd"><option value="">—</option>${docs.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')}</select></div><div><label for="admr">Reason</label><input id="admr" maxlength="160"></div></div>
+ <p class="muted" style="margin:6px 0 0">Room charge ${rupee(RT(h,k))} per day.</p><button class="btn" type="submit">Admit</button></form>
+ <p>${b.s==='res'?'<button class="chip sm" type="button" data-act="free">Cancel reservation</button>':'<button class="chip sm" type="button" data-act="res">Reserve bed</button> <button class="chip sm" type="button" data-act="occ">Mark occupied (no file)</button>'}</p>`}
+function disPanel(a){const h=H(a.h),bl=billOf(a);
+ $('#bmp').innerHTML=`<h3>Discharge ${esc(a.name)}</h3><p class="muted" style="margin:0">${esc(h.name)} · ${esc(WN(a.ward))}, bed ${a.bed} · ${fmtDate(a.in.slice(0,10))} to ${fmtDate(today())}</p>
+ <table class="bill"><tr><td>Room (${bl.days} × ${rupee(a.rate)})</td><td>${rupee(bl.room)}</td></tr>${bl.ex.map(r=>`<tr><td>${esc(r.title)}</td><td>${rupee(r.amount||0)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${rupee(bl.total)}</td></tr></table>
+ <form id="disf"><div class="row"><div><label for="dpaid">Amount paid now (₹)</label><input id="dpaid" type="number" min="0" value="${bl.total}" required></div><div><label for="dmode">Paid by</label><select id="dmode"><option>Cash</option><option>UPI</option><option>Card</option><option>Insurance</option><option>Not paid yet</option></select></div></div>
+ <label for="dnote">Discharge note</label><input id="dnote" maxlength="200" placeholder="Stable, review after 7 days">
+ <button class="btn red" type="submit" data-id="${esc(a.id)}">Confirm discharge</button> <button class="chip sm" type="button" data-act="back">Back</button></form>`}
+function billHtml(a){const h=H(a.h),b=a.bill||billOf(a);const ex=a.bill?(a.bill.items||[]):billOf(a).ex.map(r=>[r.title,r.amount]);
+ return `<p style="margin:0"><b>${esc(h.name)}</b><br><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.phone?' · '+esc(h.phone):''}</span></p>
+ <p>Bill no. <b>${esc(a.id)}</b><br>Patient: <b>${esc(a.name)}</b> · +91 ${esc(a.mob)}<br>${esc(WN(a.ward))}, bed ${a.bed} · ${fmtDate(a.in.slice(0,10))} to ${fmtDate((a.out||new Date().toISOString()).slice(0,10))}</p>
+ <table class="bill"><tr><td>Room (${b.days} × ${rupee(a.rate)})</td><td>${rupee(b.room)}</td></tr>${ex.map(([t,v])=>`<tr><td>${esc(t)}</td><td>${rupee(v||0)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${rupee(b.total)}</td></tr>
+ ${a.bill?`<tr><td>Paid (${esc(a.bill.mode)})</td><td>${rupee(a.bill.paid)}</td></tr><tr><td><b>Balance due</b></td><td><b>${rupee(a.bill.total-a.bill.paid)}</b></td></tr>`:''}</table>
+ <p class="noprint"><button class="btn" type="button" onclick="window.print()">Print bill</button></p>`}
+function openBill(a){$('#dlgt').textContent='Hospital bill';$('#dlgb').innerHTML=billHtml(a);try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
+function reports(){
+ const hq=$('#rph').value||'all',f=$('#rfrom').value||'0000',t=$('#rto').value||'9999';
+ const inH=id=>hq==='all'||id===hq,inD=d=>d>=f&&d<=t;
+ const B=S.records.filter(r=>r.type==='bill'&&inH(r.hosp)&&inD(r.date));
+ const D2=S.adm.filter(a=>inH(a.h)&&a.bill&&inD((a.out||'').slice(0,10)));
+ const billed=B.reduce((s,r)=>s+(+r.amount||0),0),paid=D2.reduce((s,a)=>s+(+a.bill.paid||0),0),due=D2.reduce((s,a)=>s+Math.max(0,a.bill.total-a.bill.paid),0);
+ const A=S.adm.filter(a=>inH(a.h)&&inD(a.in.slice(0,10))),nowIn=S.adm.filter(a=>inH(a.h)&&a.status==='in').length;
+ const avg=D2.length?(D2.reduce((s,a)=>s+a.bill.days,0)/D2.length).toFixed(1):'—';
+ $('#rstats').innerHTML=`<div><b>${rupee(billed)}</b><span>total billed</span></div><div><b>${rupee(paid)}</b><span>collected at discharge</span></div><div><b>${rupee(due)}</b><span>still due</span></div><div><b>${A.length}</b><span>admissions</span></div><div><b>${nowIn}</b><span>admitted now</span></div><div><b>${avg}</b><span>average days stayed</span></div>`;
+ const bycat=CATS.map(([k,n])=>[n,B.filter(r=>catOf(r)===k).reduce((s,r)=>s+(+r.amount||0),0)]),mx=Math.max(1,...bycat.map(x=>x[1]));
+ $('#rcat').innerHTML=bycat.map(([n,v])=>`<div class="cbar"><span>${n}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><b>${rupee(v)}</b></div>`).join('');
+ $('#rhosp').innerHTML=S.hosp.filter(h=>inH(h.id)).map(h=>{const hb=B.filter(r=>r.hosp===h.id).reduce((s,r)=>s+(+r.amount||0),0),hd=D2.filter(a=>a.h===h.id);return `<tr><td>${esc(h.name)}</td><td class="n">${A.filter(a=>a.h===h.id).length}</td><td class="n">${rupee(hb)}</td><td class="n">${rupee(hd.reduce((s,a)=>s+(+a.bill.paid||0),0))}</td><td class="n">${rupee(hd.reduce((s,a)=>s+Math.max(0,a.bill.total-a.bill.paid),0))}</td></tr>`}).join('');
+ const per={};B.forEach(r=>{const x=per[r.mob]||(per[r.mob]={n:0,v:0});x.n++;x.v+=+r.amount||0});
+ $('#rtop').innerHTML=Object.entries(per).sort((a,b)=>b[1].v-a[1].v).slice(0,10).map(([m,x])=>`<tr><td><b>${esc((S.patients[m]||{}).name||'Patient')}</b><br><span class="muted">+91 ${esc(m)}</span></td><td class="n">${x.n}</td><td class="n">${rupee(x.v)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No bills in this period.</td></tr>';
+ $('#rdue').innerHTML=S.adm.filter(a=>inH(a.h)&&a.bill&&a.bill.total>a.bill.paid).map(a=>`<li><b>${esc(a.name)}</b> <span class="tag r">${rupee(a.bill.total-a.bill.paid)} due</span><br><span class="muted">${esc(H(a.h).name)} · discharged ${fmtDate(a.out.slice(0,10))} · +91 ${esc(a.mob)}</span><br><button class="chip sm" type="button" data-bill="${esc(a.id)}">View bill</button> <button class="chip sm" type="button" data-pay="${esc(a.id)}">Record payment</button></li>`).join('')||'<li class="muted">No unpaid bills.</li>'}
+function patientExpense(){const m=$('#pexm').value.trim();if(!/^[6-9]\d{9}$/.test(m)){$('#pex').innerHTML='';return}
+ const B=S.records.filter(r=>r.type==='bill'&&r.mob===m).sort((a,b)=>b.date.localeCompare(a.date)),tot=B.reduce((s,r)=>s+(+r.amount||0),0);
+ if(!B.length){$('#pex').innerHTML='<p class="muted">No bills for this mobile.</p>';return}
+ const byH={};B.forEach(r=>byH[r.hosp]=(byH[r.hosp]||0)+(+r.amount||0));
+ const A=S.adm.filter(a=>a.mob===m);
+ $('#pex').innerHTML=`<p><b>${esc((S.patients[m]||{}).name||'Patient')}</b> · total spent <b>${rupee(tot)}</b></p>
+ <div class="rstats">${CATS.map(([k,n])=>{const v=B.filter(r=>catOf(r)===k).reduce((s,r)=>s+(+r.amount||0),0);return v?`<div><b>${rupee(v)}</b><span>${n}</span></div>`:''}).join('')}</div>
+ <p class="muted">${Object.entries(byH).map(([h,v])=>esc(H(h).name)+': '+rupee(v)).join(' · ')}</p>
+ ${A.length?`<p>${A.map(a=>`<button class="chip sm" type="button" data-bill="${esc(a.id)}">${a.status==='in'?'Running':'Discharge'} bill ${esc(a.id)}</button>`).join(' ')}</p>`:''}
+ <table class="bill">${B.map(r=>`<tr><td>${fmtDate(r.date)} · ${esc(r.title)}<br><span class="muted">${esc(H(r.hosp).name)} · ${esc(CN(catOf(r)))}</span></td><td>${rupee(r.amount||0)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${rupee(tot)}</td></tr></table>`}
+function transfers(){
+ const h=$('#tin').value,list=S.transfers.filter(t=>t.to===h).sort((a,b)=>(a.status===b.status?b.date.localeCompare(a.date):a.status==='pending'?-1:1));
+ $('#tlist').innerHTML=list.map(t=>{const p=S.patients[t.mob]||{};return `<li><b>${esc(p.name||'Patient')}</b> <span class="tag ${t.status==='pending'?'r':'g'}">${t.status==='pending'?'Waiting':'Admitted'}</span><br><span class="muted">From ${esc(H(t.from).name)} · ${fmtDate(t.date)} · +91 ${esc(t.mob)}</span><p style="margin:4px 0">${esc(t.reason)}</p>${p.allergies?`<span class="tag r">Allergy: ${esc(p.allergies)}</span><br>`:''}<button class="chip sm" data-file="${esc(t.mob)}">Open full file</button> ${t.status==='pending'?`<button class="chip sm" data-admit="${esc(t.id)}">Accept and admit</button>`:''}</li>`}).join('')||'<li class="muted">No transfers to this hospital.</li>';
+}
+function deskPreview(){const m=$('#rmob').value.trim();$('#rprev').innerHTML=/^[6-9]\d{9}$/.test(m)?patientFile(m):'<p class="muted">Type a patient mobile to see their file. Existing patients fill in automatically.</p>'}
+function all(){fillSelects();bedMgr();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
+
+/* OTP engine: real SMS through the HealWeal server when available, on-screen SMS otherwise */
+const verified=new Set(),OTPS={},boxes=$$('#otpgrid input');
+let otpRes=null,otpMob='',otpKey='records',otpTimer=0,smsT=0,REAL=false;
+const api=(u,body)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
+if(/^https?:$/.test(location.protocol))fetch('/api/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.otp){REAL=true;$('#otpnote').textContent='The code is sent by SMS to this mobile number.'}if(j&&j.store)goServer()}).catch(()=>{});
+const mask=m=>m.slice(0,2)+'•••••'+m.slice(-3);
+const omsg=(t,ok)=>{$('#otpmsg').innerHTML=t?`<div class="note ${ok?'ok':''}">${t}</div>`:''};
+async function hashCode(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(otpMob+':'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of otpMob+':'+s)h=(h*31+c.charCodeAt(0))|0;return String(h)}}
+function rnd6(){try{return String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000)}catch(e){return String(Math.floor(100000+Math.random()*900000))}}
+function showSms(code){$('#smscode').textContent=code;$('#smsfor').textContent=$('#otpfor').textContent;$('#sms').classList.add('on');clearTimeout(smsT);smsT=setTimeout(()=>$('#sms').classList.remove('on'),15000)}
+async function sendCode(){
+ const r=OTPS[otpMob]||(OTPS[otpMob]={sends:0}),now=Date.now();
+ if(REAL){
+  try{const j=await api('/api/otp/send',{mobile:otpMob,purpose:otpKey});
+   if(!j.ok){omsg(esc(j.error||'Could not send OTP.'));if(j.resendIn)r.last=Date.now()-(30-j.resendIn)*1000;return}
+   r.h='server';r.exp=Date.now()+j.expiresIn*1000;r.last=Date.now();boxes.forEach(b=>{b.value='';b.classList.remove('err')});boxes[0].focus();omsg('Code sent by SMS.',true);if(j.devCode)showSms(j.devCode)}
+  catch(e){omsg('Network error. Try again.')}
+  return}
+ if(r.lock&&now<r.lock){r.h=null;omsg(`Too many OTP requests for this number. Try again in ${Math.ceil((r.lock-now)/60000)} min.`);return}
+ if(r.sends>=3){r.lock=now+10*60000;r.sends=0;r.h=null;omsg('Too many OTP requests. This number is locked for 10 minutes.');return}
+ const code=rnd6();r.h=await hashCode(code);r.exp=now+5*60000;r.tries=3;r.sends++;r.last=now;
+ boxes.forEach(b=>{b.value='';b.classList.remove('err')});boxes[0].focus();omsg('');showSms(code)}
+function otpTick(){
+ const r=OTPS[otpMob];if(!r)return;const now=Date.now();
+ if(r.h&&r.exp){const s=Math.max(0,Math.ceil((r.exp-now)/1000));$('#otpexp').textContent=s?`Code expires in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Code expired. Tap Resend.'}else $('#otpexp').textContent='';
+ const w=r.last?Math.ceil((r.last+30000-now)/1000):0;$('#otpre').disabled=w>0;$('#otpre').textContent=w>0?`Resend in ${w}s`:'Resend'}
+function otpClose(ok){$('#ov').hidden=true;$('#sms').classList.remove('on');clearInterval(otpTimer);const f=otpRes;otpRes=null;if(f)f(ok)}
+function otpVerify(m,purpose,key){return new Promise(res=>{
+ otpRes=res;otpMob=m;otpKey=key||'records';$('#otpto').textContent='+91 '+mask(m);$('#otpfor').textContent=purpose;$('#ov').hidden=false;
+ const r=OTPS[m];if(r&&r.h&&Date.now()<r.exp&&Date.now()-r.last<30000){boxes.forEach(b=>b.value='');boxes[0].focus();omsg('A code was just sent. Use the latest SMS.')}else sendCode().then(otpTick);
+ otpTick();otpTimer=setInterval(otpTick,1000)})}
+async function otpCheck(){
+ const code=boxes.map(b=>b.value).join(''),r=OTPS[otpMob];
+ if(!/^\d{6}$/.test(code)){omsg('Enter all 6 digits.');return}
+ if(REAL){
+  try{const j=await api('/api/otp/verify',{mobile:otpMob,code});
+   if(j.ok){if(r)r.h=null;ptok[otpMob]=j.token;try{sessionStorage.setItem('hw-ptok',JSON.stringify(ptok))}catch(e){}verified.add(otpMob);omsg('Verified.',true);setTimeout(()=>otpClose(true),450)}
+   else{if(j.triesLeft===0&&r)r.h=null;boxes.forEach(b=>{b.classList.add('err');b.value=''});boxes[0].focus();omsg(esc(j.error||'Wrong code.'))}}
+  catch(e){omsg('Network error. Try again.')}
+  return}
+ if(!r||!r.h){omsg('No active code. Tap Resend.');return}
+ if(Date.now()>r.exp){r.h=null;omsg('This code has expired. Tap Resend.');return}
+ if(await hashCode(code)===r.h){r.h=null;r.sends=0;verified.add(otpMob);omsg('Verified.',true);setTimeout(()=>otpClose(true),450);return}
+ r.tries--;boxes.forEach(b=>b.classList.add('err'));
+ if(r.tries<=0){r.h=null;omsg('3 wrong attempts. This code is blocked. Request a new one.')}else omsg(`Wrong code. ${r.tries} attempt${r.tries===1?'':'s'} left.`);
+ boxes.forEach(b=>b.value='');boxes[0].focus()}
+boxes.forEach((b,i)=>{
+ b.addEventListener('input',()=>{b.value=b.value.replace(/\D/g,'').slice(-1);b.classList.remove('err');if(b.value&&i<5)boxes[i+1].focus();if(boxes.every(x=>x.value))otpCheck()});
+ b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&i>0)boxes[i-1].focus();if(e.key==='Enter')otpCheck()});
+ b.addEventListener('paste',e=>{const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();d.split('').forEach((c,j)=>{if(boxes[j])boxes[j].value=c});if(d.length===6)otpCheck()})});
+$('#otpok').addEventListener('click',otpCheck);
+$('#otpre').addEventListener('click',()=>sendCode().then(otpTick));
+$('#otpx').addEventListener('click',()=>otpClose(false));
+$('#ov').addEventListener('keydown',e=>{if(e.key==='Escape')otpClose(false)});
+$('#sms').addEventListener('click',()=>{$('#smscode').textContent.split('').forEach((c,j)=>boxes[j].value=c);$('#sms').classList.remove('on');otpCheck()});
+const validMob=m=>/^[6-9]\d{9}$/.test(m);
+const needOtp=(m,purpose,key)=>verified.has(m)?Promise.resolve(true):otpVerify(m,purpose,key);
+
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(b)openPhoto(b.dataset.photo)});
+$('#addh').addEventListener('click',()=>{
+ if(SERVER&&!staff){$('#staff').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#su').focus({preventScroll:true}),500);toast('Log in as hospital staff to add a hospital');return}
+ $('[data-t="admin"]').click();$('#hf').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#hname2').focus({preventScroll:true}),500)});
+$('#ph').addEventListener('change',plist);
+$('#pf').addEventListener('submit',async e=>{e.preventDefault();const h=$('#ph').value,kind=$('#pk').value,cap=$('#pc').value.trim(),files=[...$('#pfile').files];
+ if(!h||!files.length)return;const btn=$('#pf button');btn.disabled=true;let done=0,bad=0;$('#pmsg').innerHTML='<p class="muted">Uploading…</p>';
+ for(const f of files){
+  try{const data=await readImg(f,SERVER?1600:900,SERVER?.82:.7);
+   if(SERVER){const j=await srv('POST','/api/photo',{h,kind,cap,data});if(!j.ok){bad++;$('#pmsg').innerHTML=`<div class="note">${esc(j.error||'Upload failed.')}</div>`;continue}
+    const p={id:j.id,...j.meta};S.photos.push(p);const{id,...b}=p;last.photos={...last.photos,[id]:stable(b)}}
+   else{S.photos.push({id:nid('P'),h,kind,cap,ts:Date.now(),data});save()}
+   done++}
+  catch(x){bad++}}
+ btn.disabled=false;if(done){$('#pf').reset();$('#ph').value=h;$('#pk').value=kind;$('#pmsg').innerHTML=`<div class="note ok">${done} photo${done>1?'s':''} added to ${esc(H(h).name)}.${bad?' '+bad+' could not be added.':''}</div>`;cur=h;picker();board();plist()}
+ else if(!$('#pmsg .note'))$('#pmsg').innerHTML='<div class="note">Could not read that photo. Try a JPG or PNG.</div>'});
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-pdel]');if(!b)return;if(!confirm('Remove this photo?'))return;
+ S.photos=S.photos.filter(p=>p.id!==b.dataset.pdel);save();plist();board();toast('Photo removed')});
+$('#bmh').addEventListener('change',()=>{selBed=0;bedMgr()});$('#bmw').addEventListener('change',()=>{selBed=0;bedMgr()});
+$('#bmgrid').addEventListener('click',e=>{const b=e.target.closest('[data-bed]');if(!b)return;selBed=+b.dataset.bed;$$('#bmgrid .bt').forEach(x=>x.setAttribute('aria-pressed',x===b));bedPanel();$('#bmp').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('#bmlist').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(!b)return;const[k,i]=b.dataset.goto.split('|');$('#bmw').value=k;selBed=+i;bedMgr();$('#bmp').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#bmp').addEventListener('input',e=>{if(e.target.id==='admm'){const p=S.patients[e.target.value.trim()];if(p&&!$('#admn').value)$('#admn').value=p.name||''}});
+$('#bmp').addEventListener('change',e=>{if(e.target.id==='chp'){const h=H($('#bmh').value),x=(h.prices||[])[+e.target.value];if(x){$('#cht').value=x[0];$('#cha').value=x[1]}}});
+$('#bmp').addEventListener('click',e=>{
+ const f=e.target.closest('[data-file]');if(f){openFile(f.dataset.file);return}
+ const b=e.target.closest('[data-act]');if(!b)return;const h=H($('#bmh').value),k=$('#bmw').value,i=selBed,m=bmap(h,k),act=b.dataset.act;
+ if(act==='back'){bedPanel();return}
+ if(act==='dis'){const a=S.adm.find(x=>x.id===(m[i]||{}).adm);if(a)disPanel(a);return}
+ if(act==='free')delete m[i];else if(act==='clean')m[i]={s:'clean'};else if(act==='res')m[i]={s:'res'};else if(act==='occ')m[i]={s:'occ'};
+ syncBeds(h,k);stamp();save();bedMgr();board();stats();aov();toast('Bed '+i+': '+BS[(m[i]||{s:'free'}).s])});
+$('#bmp').addEventListener('submit',e=>{e.preventDefault();const h=H($('#bmh').value),k=$('#bmw').value,i=selBed;
+ if(e.target.id==='admf'){const mob=$('#admm').value.trim();if(S.adm.some(a=>a.mob===mob&&a.status==='in')){toast('This patient is already admitted.');return}
+  const a=admit(h,k,i,{mob,name:$('#admn').value.trim(),doc:$('#admd').value,reason:$('#admr').value.trim()});save();bedMgr();board();stats();aov();toast(a.name+' admitted to bed '+i)}
+ else if(e.target.id==='chf'){const a=S.adm.find(x=>x.id===(bmap(h,k)[i]||{}).adm);if(!a)return;
+  S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'bill',cat:$('#chc').value,adm:a.id,title:$('#cht').value.trim(),amount:Math.max(0,+$('#cha').value||0)});save();bedPanel();bedMgr();toast('Charge added')}
+ else if(e.target.id==='disf'){const a=S.adm.find(x=>x.id===e.submitter?.dataset.id)||S.adm.find(x=>x.id===(bmap(h,k)[i]||{}).adm);if(!a)return;
+  const bl=billOf(a),mode=$('#dmode').value,paid=mode==='Not paid yet'?0:Math.max(0,Math.min(bl.total,+$('#dpaid').value||0));
+  a.out=new Date().toISOString();a.status='out';
+  a.bill={days:bl.days,rate:a.rate,room:bl.room,other:bl.other,total:bl.total,paid,mode,items:bl.ex.map(r=>[r.title,+r.amount||0])};
+  S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'bill',cat:'room',adm:a.id,title:'Room charges: '+WN(a.ward)+', '+bl.days+' day'+(bl.days>1?'s':''),amount:bl.room});
+  S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'admission',title:'Discharged from '+WN(a.ward)+', bed '+a.bed,detail:($('#dnote').value.trim()?$('#dnote').value.trim()+'\n':'')+'Final bill '+rupee(bl.total)+', paid '+rupee(paid)+' ('+mode+')'});
+  const hh=H(a.h);bmap(hh,a.ward)[a.bed]={s:'clean'};syncBeds(hh,a.ward);stamp();save();selBed=0;bedMgr();board();stats();aov();openBill(a);toast('Discharged. Bed '+a.bed+' is marked for cleaning.')}});
+['#rph','#rfrom','#rto'].forEach(s=>$(s).addEventListener('change',reports));
+$('#pexm').addEventListener('input',patientExpense);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(b){const a=S.adm.find(x=>x.id===b.dataset.bill);if(a)openBill(a)}});
+$('#rdue').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const a=S.adm.find(x=>x.id===b.dataset.pay);if(!a||!a.bill)return;
+ const left=a.bill.total-a.bill.paid,v=prompt('Payment received from '+a.name+' (₹). Due: '+left,String(left));if(v===null)return;const n=Math.max(0,Math.min(left,+v||0));if(!n)return;
+ a.bill={...a.bill,paid:a.bill.paid+n};S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'admission',title:'Payment received '+rupee(n),detail:'Against bill '+a.id});save();reports();toast('Payment of '+rupee(n)+' recorded')});
+$('#rcsv').addEventListener('click',()=>{const hq=$('#rph').value,f=$('#rfrom').value||'0000',t=$('#rto').value||'9999';
+ const B=S.records.filter(r=>r.type==='bill'&&(hq==='all'||r.hosp===hq)&&r.date>=f&&r.date<=t);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=['Date,Hospital,Patient,Mobile,Item,Type,Amount'].concat(B.map(r=>[r.date,H(r.hosp).name,(S.patients[r.mob]||{}).name||'',r.mob,r.title,CN(catOf(r)),r.amount||0].map(q).join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='healweal-bills.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+{const d=new Date();$('#rfrom').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';$('#rto').value=today()}
+$('#need').addEventListener('click',e=>{const b=e.target.closest('[data-need]');if(!b)return;need=b.dataset.need;$$('#need .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));findBed()});
+$('#mq').addEventListener('input',finder);
+$('#lh').addEventListener('change',labUI);$('#ltest').addEventListener('change',labUI);
+const newLab=(m,name,hosp,test,by)=>{if(!S.patients[m])S.patients[m]={name,age:'',gender:'',blood:'',allergies:''};const l={id:nid('L'),mob:m,name,hosp,test,by,date:today(),status:'ordered'};S.labs.push(l);return l};
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();
+ const m=$('#lmob').value.trim(),name=$('#lname').value.trim();
+ if(!(await needOtp(m,'book your lab test','booking'))){$('#lfmsg').innerHTML='<div class="note">Booking needs mobile verification.</div>';return}
+ const l=newLab(m,name,$('#lh').value,$('#ltest').value,'walk-in');save();
+ $('#lfmsg').innerHTML=`<div class="note ok">Booked. Token <b>${esc(l.id)}</b>: ${esc(LT(l.test).n)} at ${esc(H(l.hosp).name)}. Track it in My records.</div>`;
+ $('#lname').value='';$('#lmob').value='';labPanel();record();toast('Lab test '+l.id+' booked')});
+$('#lo').addEventListener('submit',e=>{e.preventDefault();const d=$('#ddoc').value;
+ const l=newLab($('#lomob').value.trim(),$('#loname').value.trim(),D(d).h||$('#labh').value,$('#lotest').value,d);save();
+ $('#lomsg').innerHTML=`<div class="note ok">${esc(LT(l.test).n)} sent to the ${esc(H(l.hosp).name)} lab. Token ${esc(l.id)}.</div>`;$('#lo').reset();labPanel();record()});
+$('#labh').addEventListener('change',labPanel);
+$('#lq').addEventListener('click',e=>{
+ const f=e.target.closest('[data-file]');if(f){openFile(f.dataset.file);return}
+ const n=e.target.closest('[data-lnext]');if(n){const l=S.labs.find(x=>x.id===n.dataset.lnext);if(!l)return;l.status=l.status==='ordered'?'collected':'processing';save();labPanel();record();toast(l.id+': '+LSTEP[lstep(l.status)][1]);return}
+ const r=e.target.closest('[data-lres]');if(r){resForm(r.dataset.lres);$('#lres').scrollIntoView({behavior:'smooth',block:'start'})}});
+$('#lres').addEventListener('submit',e=>{if(e.target.id!=='lrf')return;e.preventDefault();
+ const l=S.labs.find(x=>x.id===e.target.dataset.id);if(!l)return;const t=LT(l.test),res={};
+ const lines=t.f.map(([n,u,a,b],i)=>{const v=$('#lv'+i).value.trim();res[n]=v;const x=parseFloat(v);let flag='';if(a!=null&&!isNaN(x))flag=x>b?' (HIGH)':x<a?' (LOW)':'';return `${n}: ${v}${u?' '+u:''}${a!=null?` (normal ${a}–${b})`:''}${flag}`});
+ const note=$('#lnote').value.trim();if(note)lines.push('Note: '+note);
+ l.status='ready';l.results=res;l.done=today();
+ S.records.push({id:nid('E'),mob:l.mob,hosp:l.hosp,date:today(),type:'report',title:t.n,detail:lines.join('\n')});
+ S.records.push({id:nid('E'),mob:l.mob,hosp:l.hosp,date:today(),type:'bill',cat:'lab',title:'Lab: '+t.n,amount:t.p});
+ save();labPanel();record();deskPreview();
+ $('#lres').innerHTML=`<h3>Report published</h3><div class="note ok">${esc(t.n)} for ${esc(l.name)} is now in their health file, with a bill of ₹${t.p}.</div><pre style="white-space:pre-wrap;font:inherit">${lines.map(x=>x.includes('(HIGH)')||x.includes('(LOW)')?`<span class="hi-v">${esc(x)}</span>`:esc(x)).join('\n')}</pre>`;
+ toast('Report published to the patient file')});
+$('#phosp').addEventListener('change',pharm);
+$('#sname').addEventListener('input',()=>{const nm=$('#sname').value.trim(),s=stockOf($('#phosp').value)[nm];if(s)$('#sprice').value=s[1];else if(MEDS[nm])$('#sprice').value=MEDS[nm]});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();const h=$('#phosp').value;if(!h)return;
+ const n=$('#sname').value.trim(),add=Math.max(1,+$('#sqty').value||0),pr=Math.max(0,+$('#sprice').value||0);
+ const st=S.stock[h]=S.stock[h]||{},c0=st[n]||[0,pr];st[n]=[c0[0]+add,pr];save();pharm();finder();fillSelects();$('#sf').reset();toast(n+': stock now '+st[n][0])});
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){cur=b.dataset.h;picker();board()}});
+$('#dis').addEventListener('change',doctors);$('#dhosp').addEventListener('change',doctors);$('#dq').addEventListener('input',doctors);
+$('#bhosp').addEventListener('change',()=>{bdocs();slots()});$('#bdoc').addEventListener('change',slots);$('#bdate').addEventListener('change',slots);
+$('#doclist').addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b){$('#bhosp').value=D(b.dataset.book).h;bdocs();$('#bdoc').value=b.dataset.book;slots();$('#bookbox').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#bname').focus({preventScroll:true}),400)}});
+$('#book').addEventListener('submit',async e=>{e.preventDefault();
+ if(!$('#bdoc').value){$('#bookmsg').innerHTML='<div class="note">This hospital has no doctors yet. Choose another hospital.</div>';return}
+ if(!$('#bslot').value){$('#bookmsg').innerHTML='<div class="note">All slots are booked for this day. Pick another date.</div>';return}
+ const bm=$('#bmob').value.trim();
+ if(!(await needOtp(bm,'confirm your appointment','booking'))){$('#bookmsg').innerHTML='<div class="note">Booking needs mobile verification. Verify the OTP to confirm.</div>';return}
+ const a={doc:$('#bdoc').value,name:$('#bname').value.trim(),mob:bm,date:$('#bdate').value,slot:$('#bslot').value,tok:nid('A')};
+ a.id=sid(a.doc+'_'+a.date+'_'+a.slot.replace(':',''));
+ const ok=await claimSlot(a);if(ok===null)return;
+ if(!ok){$('#bookmsg').innerHTML='<div class="note">This slot was just booked. Choose another time.</div>';slots();return}
+ S.appts=S.appts.filter(x=>x.id!==a.id);S.appts.push(a);if(LIVE)last.appts={...last.appts,[a.id]:stable((({id,...b})=>b)(a))};if(!S.patients[bm])S.patients[bm]={name:a.name,age:'',gender:'',blood:'',allergies:''};save();
+ $('#bookmsg').innerHTML=`<div class="note ok">Appointment confirmed. Token <b>${esc(a.tok)}</b>, ${esc(D(a.doc).name)}, ${fmtDate(a.date)} at ${esc(a.slot)}.</div>`;
+ $('#book').reset();$('#bdate').value=today();bdocs();record();docPanel();slots();stats();aov();doctors();toast('Appointment '+a.tok+' booked')});
+$('#send').addEventListener('click',()=>{const m=$('#pmob').value.trim();
+ if(!validMob(m)){$('#loginmsg').innerHTML='<div class="note">Enter a valid 10-digit mobile number.</div>';return}
+ $('#loginmsg').innerHTML='';
+ needOtp(m,'open your HealWeal health file','records').then(ok=>{if(ok){user=m;if(SERVER){prev='';poll()}record();toast('Health file opened');$('#record').scrollIntoView({behavior:'smooth',block:'start'})}})});
+$('#record').addEventListener('click',e=>{
+ if(e.target.id==='logout'){user=null;verified.clear();if(SERVER){ptok={};try{sessionStorage.removeItem('hw-ptok')}catch(x){}prev='';poll()}record();toast('Logged out');return}
+ const c=e.target.closest('[data-cancel]');
+ if(c){S.appts=S.appts.filter(a=>a.id!==c.dataset.cancel);save();record();docPanel();slots();stats();aov();doctors();toast('Appointment cancelled')}});
+/* transfer */
+$('#tf').addEventListener('submit',async e=>{e.preventDefault();
+ const from=$('#tfrom').value,to=$('#tto').value,m=$('#tmob').value.trim(),reason=$('#treason').value.trim();
+ if(from===to){$('#tfmsg').innerHTML='<div class="note">Choose two different hospitals.</div>';return}
+ if(!S.patients[m]&&!S.records.some(r=>r.mob===m)){$('#tfmsg').innerHTML='<div class="note">No HealWeal file for this mobile yet. Add the patient in Staff → Records desk first.</div>';return}
+ if(!(await otpVerify(m,'share your health file with '+H(to).name,'transfer'))){$('#tfmsg').innerHTML='<div class="note">Transfer needs the patient\'s OTP consent.</div>';return}
+ const t={id:nid('T'),mob:m,from,to,reason,date:today(),status:'pending'};
+ S.transfers.push(t);S.records.push({id:nid('E'),mob:m,hosp:from,date:today(),type:'transfer',title:'Referred to '+H(to).name,detail:reason});save();
+ $('#tfmsg').innerHTML=`<div class="note ok">Sent. ${esc(H(to).name)} can now open the full file of ${esc((S.patients[m]||{}).name||'the patient')}.</div>`;
+ $('#tf').reset();fillSelects();$('#tin').value=to;transfers();stats();aov();toast('Transfer '+t.id+' sent')});
+$('#tin').addEventListener('change',transfers);
+$('#tlist').addEventListener('click',e=>{
+ const f=e.target.closest('[data-file]');if(f){openFile(f.dataset.file,'Full file · '+((S.patients[f.dataset.file]||{}).name||'+91 '+f.dataset.file));return}
+ const a=e.target.closest('[data-admit]');if(!a)return;
+ const t=S.transfers.find(x=>x.id===a.dataset.admit);if(!t)return;
+ const h=H(t.to);let note='';const k=freeBed(h,'general')?'general':freeBed(h,'special')?'special':'';
+ t.status='accepted';
+ if(k){const i=freeBed(h,k);admit(h,k,i,{mob:t.mob,name:(S.patients[t.mob]||{}).name||'Patient',reason:t.reason,title:'Admitted via transfer from '+H(t.from).name+' ('+WN(k)+', bed '+i+')'});note=' '+WN(k)+' bed '+i+' assigned.'}
+ else{S.records.push({id:nid('E'),mob:t.mob,hosp:t.to,date:today(),type:'admission',title:'Accepted via transfer from '+H(t.from).name+' (waiting for a bed)',detail:t.reason});note=' No bed free: patient is on the waiting list.'}
+ save();transfers();board();stats();aov();admin();bedMgr();toast('Patient accepted.'+note)});
+/* admin */
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
+ $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.t==='bed')bedMgr()});
+$('#ahosp').addEventListener('change',admin);
+$('#asave').addEventListener('click',()=>{const h=H($('#ahosp').value);if(!h.id)return;let bad=false;
+ const nm=$('#aname').value.trim();if(nm)h.name=nm.slice(0,80);h.addr=$('#aaddr').value.trim().slice(0,120);h.city=$('#acity').value.trim().slice(0,40);h.phone=$('#aphone').value.trim().slice(0,30);
+ h.depts=linesOf($('#adepts').value).slice(0,30).map(([a,b])=>[a.slice(0,60),b.slice(0,80)]);
+ h.prices=linesOf($('#aprices').value).slice(0,40).map(([a,b])=>[a.slice(0,60),Math.max(0,+String(b).replace(/[^\d.]/g,'')||0)]).filter(x=>x[1]>0);
+ WARDS.forEach(([k])=>{const t=Math.max(0,Math.min(200,+$('#t-'+k).value||0)),m=bview(h,k),used=Object.keys(m).map(Number).filter(i=>m[i]&&m[i].s!=='free');if(used.some(i=>i>t))bad=true;else if(t!==h.beds[k][0]){bmap(h,k);h.beds[k][0]=t;syncBeds(h,k)}});
+ h.rates={};WARDS.forEach(([k])=>h.rates[k]=Math.max(0,+$('#r-'+k).value||0));h.fac=$$('#afac input:checked').map(i=>i.value);h.about=$('#aabout').value.trim().slice(0,1500);
+ const d=new Date();S.upd=d.toLocaleDateString('en-IN')+' '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+ save();fillSelects();picker();admin();board();stats();aov();$('#amsg').textContent=bad?'Some wards were not reduced: a bed above the new total is still in use. Discharge or move that patient first.':'Saved.';if(!bad)toast('Hospital details saved')});
+$('#adel').addEventListener('click',()=>{const h=H($('#ahosp').value);if(!h.id)return;
+ if(S.adm.some(a=>a.h===h.id&&a.status==='in')){toast('Discharge all admitted patients of this hospital first.');return}
+ if(!confirm('Remove '+h.name+' from HealWeal? Its doctors and photos stay saved but are hidden. Patient files keep their history.'))return;
+ S.hosp=S.hosp.filter(x=>x.id!==h.id);save();cur=S.hosp[0]?.id;all();toast(h.name+' removed')});
+$('#hf').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('#hname2').value.trim();if(S.hosp.some(h=>h.name.toLowerCase()===n.toLowerCase())){toast('That hospital is already in the network');return}
+ const v=s=>Math.max(0,Math.min(200,+$(s).value||0));
+ const r=s=>Math.max(0,+$(s).value||0);
+ const h={id:nid('h'),name:n,addr:$('#haddr').value.trim(),city:$('#hcity').value.trim(),phone:$('#hphone').value.trim(),rates:{general:r('#hr1'),special:r('#hr2'),icu:r('#hr3'),vent:r('#hr4')},fac:$$('#hfac input:checked').map(i=>i.value),about:$('#habout').value.trim().slice(0,1500),beds:{general:[Math.max(1,v('#hb1')),0],special:[v('#hb2'),0],icu:[v('#hb3'),0],vent:[v('#hb4'),0]}};
+ S.hosp.push(h);save();$('#hf').reset();$$('#hfac input').forEach(i=>i.checked=['emergency','pharmacy','lab'].includes(i.value));cur=h.id;all();$('#ahosp').value=h.id;$('#ph').value=h.id;admin();toast(h.name+' added. Now upload its photos.');setTimeout(()=>$('#ppanel').scrollIntoView({behavior:'smooth',block:'start'}),500)});
+$('#df').addEventListener('submit',e=>{e.preventDefault();
+ const dis=$$('#ddis input:checked').map(i=>i.value);if(!dis.length){$('#dfmsg').textContent='Pick at least one illness the doctor treats.';return}
+ const d={id:nid('d'),name:$('#dname').value.trim(),q:$('#dqual').value.trim(),dis,h:$('#dh').value,t:$('#dtime').value.trim()};
+ S.docs.push(d);save();$('#df').reset();$('#dfmsg').textContent='';all();toast(d.name+' added')});
+/* records desk */
+$('#rtype').addEventListener('change',()=>{$('#ramtbox').hidden=$('#rtype').value!=='bill'});
+$('#rmob').addEventListener('input',()=>{const m=$('#rmob').value.trim(),p=S.patients[m];if(p){$('#rname').value=p.name||'';$('#rage').value=p.age||'';$('#rgen').value=p.gender||'Male';$('#rblood').value=p.blood||'';$('#rall').value=p.allergies||''}deskPreview()});
+$('#rf').addEventListener('submit',e=>{e.preventDefault();
+ const m=$('#rmob').value.trim();
+ S.patients[m]={name:$('#rname').value.trim(),age:$('#rage').value,gender:$('#rgen').value,blood:$('#rblood').value,allergies:$('#rall').value.trim()};
+ const r={id:nid('E'),mob:m,hosp:$('#rh').value,date:today(),type:$('#rtype').value,title:$('#rtitle').value.trim(),detail:$('#rdet').value.trim()};
+ if(r.type==='bill')r.amount=Math.max(0,+$('#ramt').value||0);
+ S.records.push(r);save();$('#rtitle').value='';$('#rdet').value='';$('#ramt').value='';deskPreview();record();toast('Saved to '+S.patients[m].name+"'s file")});
+/* doctor and pharmacy */
+$('#ddoc').addEventListener('change',docPanel);
+$('#dappts').addEventListener('click',e=>{const f=e.target.closest('[data-file]');if(f){openFile(f.dataset.file);return}
+ const b=e.target.closest('[data-rx]');if(b){const[m,n]=b.dataset.rx.split('|');$('#rxmob').value=m;$('#rxname').value=n;$('#lomob').value=m;$('#loname').value=n;$('#rxmeds').focus()}});
+$('#rx').addEventListener('submit',e=>{e.preventDefault();
+ const meds=$('#rxmeds').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf('-');const name=(i>0?l.slice(0,i):l).trim(),q=i>0?parseInt(l.slice(i+1)):1;return[name,Math.max(1,q||1)]});
+ const r={id:nid('R'),doc:$('#ddoc').value,mob:$('#rxmob').value.trim(),name:$('#rxname').value.trim(),meds,done:false};
+ S.rx.push(r);save();pharm();$('#rx').reset();$('#rxmsg').innerHTML=`<div class="note ok">Prescription ${esc(r.id)} sent to the pharmacy.</div>`});
+$('#pq').addEventListener('click',e=>{const b=e.target.closest('[data-fill]');if(!b)return;
+ const r=S.rx.find(x=>x.id===b.dataset.fill);if(!r)return;let total=0;const hosp=$('#phosp').value||D(r.doc).h||'',st=S.stock[hosp]=S.stock[hosp]||{},miss=[];
+ r.meds.forEach(([m,q])=>{const s=st[m];if(s&&s[0]>=q){st[m]=[s[0]-q,s[1]];total+=q*s[1];S.records.push({id:nid('E'),mob:r.mob,hosp,date:today(),type:'medicine',title:m,detail:'Prescribed by '+D(r.doc).name+', quantity '+q+', from '+H(hosp).name+' medical store'})}else miss.push(m)});
+ if(miss.length)r.missing=miss;
+ r.done=true;S.records.push({id:nid('E'),mob:r.mob,hosp,date:today(),type:'bill',cat:'med',title:'Medicines '+r.id,amount:Math.round(total)});
+ if(!S.patients[r.mob])S.patients[r.mob]={name:r.name,age:'',gender:'',blood:'',allergies:''};
+ save();pharm();record();finder();toast('Bill of '+rupee(total)+' added'+(r.missing?'. Not in stock: '+r.missing.join(', '):''))});
+$('#reset').addEventListener('click',()=>{try{localStorage.removeItem('healweal2')}catch(e){}S=fresh();user=null;verified.clear();cur=S.hosp[0].id;all();toast('Demo data reset')});
+/* staff login (server mode) */
+$('#slf').addEventListener('submit',async e=>{e.preventDefault();$('#slmsg').innerHTML='';
+ try{const r=await fetch('/api/staff/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:$('#su').value.trim(),pass:$('#spw').value})});const j=await r.json();
+  if(!j.ok){$('#slmsg').innerHTML=`<div class="note">${esc(j.error||'Login failed.')}</div>`;return}
+  staff={token:j.token,role:j.role,name:j.name,h:j.h||'',user:$('#su').value.trim().toLowerCase(),exp:Date.now()+11.5*3600e3};try{localStorage.setItem('hw-staff',JSON.stringify(staff))}catch(x){}
+  $('#slf').reset();gate();prev='';poll();toast('Welcome, '+j.name)}
+ catch(x){$('#slmsg').innerHTML='<div class="note">Network error. Try again.</div>'}});
+$('#slogout').addEventListener('click',()=>{staff=null;gate.done=0;try{localStorage.removeItem('hw-staff')}catch(e){}gate();prev='';poll();toast('Logged out of staff portal')});
+$('#uf').addEventListener('submit',async e=>{e.preventDefault();
+ const j=await srv('POST','/api/staff/users',{user:$('#uu').value.trim().toLowerCase(),name:$('#un').value.trim(),pass:$('#upw').value,role:$('#ur').value,h:$('#uh').value}).catch(()=>({error:'Network error.'}));
+ $('#umsg').innerHTML=j.ok?'<div class="note ok">Account saved. Share the username and password with that person privately.</div>':`<div class="note">${esc(j.error||'Could not save.')}</div>`;if(j.ok){$('#uf').reset();users()}});
+$('#ulist').addEventListener('click',async e=>{const b=e.target.closest('[data-udel]');if(!b)return;if(!confirm('Remove the account "'+b.dataset.udel+'"? They will no longer be able to log in.'))return;
+ const j=await srv('DELETE','/api/staff/users/'+encodeURIComponent(b.dataset.udel)).catch(()=>({}));if(j.ok){toast('Account removed');users()}else toast(j.error||'Could not remove.')});
+/* bottom tab highlight */
+const secs=['beds','doctors','portal','care','transfer','staff'].map(id=>document.getElementById(id));
+const tabIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)$$('.tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.s===en.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>tabIO.observe(s));
+const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,20000);
+$('#bdate').value=today();$('#bdate').min=today();
+all();
+}
+</script>
+</body>
+</html>

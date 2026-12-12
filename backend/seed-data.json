@@ -1,0 +1,736 @@
+[
+ {
+  "path": "hosp/h1",
+  "data": {
+   "name": "Seva City Hospital",
+   "addr": "Ashram Road, Navrangpura",
+   "city": "Ahmedabad",
+   "phone": "079 555 0141",
+   "rates": {
+    "general": 900,
+    "special": 2800,
+    "icu": 6500,
+    "vent": 9500
+   },
+   "fac": [
+    "emergency",
+    "ambulance",
+    "bloodbank",
+    "mri",
+    "ct",
+    "xray",
+    "cathlab",
+    "ot",
+    "pharmacy",
+    "lab",
+    "insurance",
+    "parking"
+   ],
+   "beds": {
+    "general": [
+     60,
+     47
+    ],
+    "special": [
+     20,
+     15
+    ],
+    "icu": [
+     16,
+     14
+    ],
+    "vent": [
+     8,
+     6
+    ]
+   }
+  }
+ },
+ {
+  "path": "hosp/h2",
+  "data": {
+   "name": "Jeevandhara Multispeciality",
+   "addr": "Kalawad Road",
+   "city": "Rajkot",
+   "phone": "0281 555 0122",
+   "rates": {
+    "general": 700,
+    "special": 2200,
+    "icu": 5500,
+    "vent": 8500
+   },
+   "fac": [
+    "emergency",
+    "ambulance",
+    "xray",
+    "ct",
+    "dialysis",
+    "nicu",
+    "ot",
+    "pharmacy",
+    "lab",
+    "canteen"
+   ],
+   "beds": {
+    "general": [
+     48,
+     30
+    ],
+    "special": [
+     16,
+     9
+    ],
+    "icu": [
+     12,
+     12
+    ],
+    "vent": [
+     6,
+     4
+    ]
+   }
+  }
+ },
+ {
+  "path": "hosp/h3",
+  "data": {
+   "name": "Arogya Mission Hospital",
+   "addr": "Ring Road, Majura Gate",
+   "city": "Surat",
+   "phone": "0261 555 0163",
+   "rates": {
+    "general": 600,
+    "special": 2000,
+    "icu": 5000,
+    "vent": 8000
+   },
+   "fac": [
+    "emergency",
+    "ambulance",
+    "bloodbank",
+    "mri",
+    "ct",
+    "xray",
+    "dialysis",
+    "cathlab",
+    "nicu",
+    "ot",
+    "pharmacy",
+    "lab",
+    "insurance",
+    "canteen",
+    "parking"
+   ],
+   "beds": {
+    "general": [
+     72,
+     66
+    ],
+    "special": [
+     24,
+     20
+    ],
+    "icu": [
+     20,
+     15
+    ],
+    "vent": [
+     10,
+     9
+    ]
+   }
+  }
+ },
+ {
+  "path": "docs/d1",
+  "data": {
+   "name": "Dr. Anil Mehta",
+   "q": "MD (Medicine)",
+   "dis": [
+    "fever",
+    "sugar"
+   ],
+   "h": "h1",
+   "t": "Mon–Sat, 10–1"
+  }
+ },
+ {
+  "path": "docs/d2",
+  "data": {
+   "name": "Dr. Kavita Shah",
+   "q": "DM (Cardiology)",
+   "dis": [
+    "heart"
+   ],
+   "h": "h1",
+   "t": "Mon–Fri, 4–7"
+  }
+ },
+ {
+  "path": "docs/d3",
+  "data": {
+   "name": "Dr. Rajesh Patel",
+   "q": "MS (Orthopaedics)",
+   "dis": [
+    "bone"
+   ],
+   "h": "h2",
+   "t": "Tue–Sat, 10–2"
+  }
+ },
+ {
+  "path": "docs/d4",
+  "data": {
+   "name": "Dr. Neha Joshi",
+   "q": "MD (Paediatrics)",
+   "dis": [
+    "child",
+    "fever"
+   ],
+   "h": "h2",
+   "t": "Mon–Sat, 11–5"
+  }
+ },
+ {
+  "path": "docs/d5",
+  "data": {
+   "name": "Dr. Suresh Trivedi",
+   "q": "DM (Endocrinology)",
+   "dis": [
+    "sugar"
+   ],
+   "h": "h3",
+   "t": "Mon, Wed, Fri, 10–1"
+  }
+ },
+ {
+  "path": "docs/d6",
+  "data": {
+   "name": "Dr. Priya Desai",
+   "q": "MD (Dermatology)",
+   "dis": [
+    "skin"
+   ],
+   "h": "h3",
+   "t": "Tue–Sat, 4–7"
+  }
+ },
+ {
+  "path": "docs/d7",
+  "data": {
+   "name": "Dr. Meera Vyas",
+   "q": "MS (Gynaecology)",
+   "dis": [
+    "women"
+   ],
+   "h": "h1",
+   "t": "Mon–Sat, 10–1"
+  }
+ },
+ {
+  "path": "docs/d8",
+  "data": {
+   "name": "Dr. Vikas Rathod",
+   "q": "MS (Ophthalmology)",
+   "dis": [
+    "eye"
+   ],
+   "h": "h2",
+   "t": "Mon–Fri, 11–4"
+  }
+ },
+ {
+  "path": "docs/d9",
+  "data": {
+   "name": "Dr. Arif Khan",
+   "q": "DM (Cardiology)",
+   "dis": [
+    "heart"
+   ],
+   "h": "h3",
+   "t": "Mon–Sat, 10–1"
+  }
+ },
+ {
+  "path": "records/E1",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h2",
+   "date": "2026-06-03",
+   "type": "report",
+   "title": "Chest X-Ray",
+   "detail": "Impression: lungs clear, heart size normal"
+  }
+ },
+ {
+  "path": "records/E2",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h1",
+   "date": "2026-10-12",
+   "type": "report",
+   "title": "CBC (blood test)",
+   "detail": "Haemoglobin: 13.8 g/dL (normal 13–17)\nWBC: 7,200 /µL (normal 4,000–11,000)\nPlatelets: 2.4 lakh /µL (normal 1.5–4.0 lakh)"
+  }
+ },
+ {
+  "path": "records/E3",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h1",
+   "date": "2026-10-12",
+   "type": "report",
+   "title": "HbA1c",
+   "detail": "HbA1c: 7.1 % (normal below 5.7 %, diabetes 6.5 % or more)"
+  }
+ },
+ {
+  "path": "records/E4",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h1",
+   "date": "2026-10-12",
+   "type": "diagnosis",
+   "title": "Type 2 diabetes",
+   "detail": "Dr. Anil Mehta: start Metformin, diet control, review in 3 months"
+  }
+ },
+ {
+  "path": "records/E5",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h1",
+   "date": "2026-10-12",
+   "type": "medicine",
+   "title": "Metformin 500",
+   "detail": "Morning and evening after meals"
+  }
+ },
+ {
+  "path": "records/E6",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h1",
+   "date": "2026-10-12",
+   "type": "bill",
+   "title": "OPD consultation",
+   "amount": 500
+  }
+ },
+ {
+  "path": "records/E7",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h1",
+   "date": "2026-10-12",
+   "type": "bill",
+   "title": "Lab tests",
+   "amount": 1250
+  }
+ },
+ {
+  "path": "records/E8",
+  "data": {
+   "mob": "9876543210",
+   "hosp": "h1",
+   "date": "2026-12-01",
+   "type": "transfer",
+   "title": "Referred to Arogya Mission Hospital",
+   "detail": "Chest pain on exertion, needs cardiology review"
+  }
+ },
+ {
+  "path": "records/E9",
+  "data": {
+   "mob": "9123456780",
+   "hosp": "h3",
+   "date": "2026-11-20",
+   "type": "diagnosis",
+   "title": "Pregnancy, 24 weeks",
+   "detail": "Routine antenatal check, all normal"
+  }
+ },
+ {
+  "path": "records/E10",
+  "data": {
+   "mob": "9123456780",
+   "hosp": "h3",
+   "date": "2026-11-20",
+   "type": "report",
+   "title": "Ultrasound",
+   "detail": "Single live foetus, growth normal for 24 weeks"
+  }
+ },
+ {
+  "path": "records/E11",
+  "data": {
+   "mob": "9123456780",
+   "hosp": "h3",
+   "date": "2026-11-20",
+   "type": "bill",
+   "title": "Ultrasound",
+   "amount": 1800
+  }
+ },
+ {
+  "path": "transfers/T1",
+  "data": {
+   "mob": "9876543210",
+   "from": "h1",
+   "to": "h3",
+   "reason": "Chest pain on exertion, needs cardiology review",
+   "date": "2026-12-01",
+   "status": "pending"
+  }
+ },
+ {
+  "path": "rx/R501",
+  "data": {
+   "doc": "d1",
+   "mob": "9876543210",
+   "name": "Ramesh Kumar",
+   "meds": [
+    {
+     "n": "Metformin 500",
+     "q": 30
+    },
+    {
+     "n": "Paracetamol 650",
+     "q": 10
+    }
+   ],
+   "done": false
+  }
+ },
+ {
+  "path": "labs/L1",
+  "data": {
+   "mob": "9876543210",
+   "name": "Ramesh Kumar",
+   "hosp": "h3",
+   "test": "lipid",
+   "by": "d9",
+   "date": "2026-12-02",
+   "status": "collected"
+  }
+ },
+ {
+  "path": "labs/L2",
+  "data": {
+   "mob": "9123456780",
+   "name": "Sunita Patel",
+   "hosp": "h3",
+   "test": "cbc",
+   "by": "walk-in",
+   "date": "2026-12-12",
+   "status": "ordered"
+  }
+ },
+ {
+  "path": "patients/9876543210",
+  "data": {
+   "name": "Ramesh Kumar",
+   "age": 54,
+   "gender": "Male",
+   "blood": "B+",
+   "allergies": "Penicillin"
+  }
+ },
+ {
+  "path": "patients/9123456780",
+  "data": {
+   "name": "Sunita Patel",
+   "age": 32,
+   "gender": "Female",
+   "blood": "O+",
+   "allergies": ""
+  }
+ },
+ {
+  "path": "appts/d1_2026-12-12_1030",
+  "data": {
+   "doc": "d1",
+   "name": "Ramesh Kumar",
+   "mob": "9876543210",
+   "date": "2026-12-12",
+   "slot": "10:30",
+   "tok": "A1021"
+  }
+ },
+ {
+  "path": "stock/h1__Paracetamol_650",
+  "data": {
+   "h": "h1",
+   "name": "Paracetamol 650",
+   "q": 400,
+   "p": 2
+  }
+ },
+ {
+  "path": "stock/h1__Metformin_500",
+  "data": {
+   "h": "h1",
+   "name": "Metformin 500",
+   "q": 250,
+   "p": 3
+  }
+ },
+ {
+  "path": "stock/h1__Amoxicillin_500",
+  "data": {
+   "h": "h1",
+   "name": "Amoxicillin 500",
+   "q": 120,
+   "p": 9
+  }
+ },
+ {
+  "path": "stock/h1__Atorvastatin_10",
+  "data": {
+   "h": "h1",
+   "name": "Atorvastatin 10",
+   "q": 0,
+   "p": 6
+  }
+ },
+ {
+  "path": "stock/h1__Pantoprazole_40",
+  "data": {
+   "h": "h1",
+   "name": "Pantoprazole 40",
+   "q": 300,
+   "p": 4
+  }
+ },
+ {
+  "path": "stock/h1__Cetirizine_10",
+  "data": {
+   "h": "h1",
+   "name": "Cetirizine 10",
+   "q": 200,
+   "p": 1.5
+  }
+ },
+ {
+  "path": "stock/h1__Azithromycin_500",
+  "data": {
+   "h": "h1",
+   "name": "Azithromycin 500",
+   "q": 40,
+   "p": 22
+  }
+ },
+ {
+  "path": "stock/h1__Amlodipine_5",
+  "data": {
+   "h": "h1",
+   "name": "Amlodipine 5",
+   "q": 180,
+   "p": 3
+  }
+ },
+ {
+  "path": "stock/h1__ORS_sachet",
+  "data": {
+   "h": "h1",
+   "name": "ORS sachet",
+   "q": 90,
+   "p": 20
+  }
+ },
+ {
+  "path": "stock/h1__Insulin_glargine",
+  "data": {
+   "h": "h1",
+   "name": "Insulin glargine",
+   "q": 12,
+   "p": 650
+  }
+ },
+ {
+  "path": "stock/h2__Paracetamol_650",
+  "data": {
+   "h": "h2",
+   "name": "Paracetamol 650",
+   "q": 150,
+   "p": 2
+  }
+ },
+ {
+  "path": "stock/h2__Metformin_500",
+  "data": {
+   "h": "h2",
+   "name": "Metformin 500",
+   "q": 60,
+   "p": 3
+  }
+ },
+ {
+  "path": "stock/h2__Amoxicillin_500",
+  "data": {
+   "h": "h2",
+   "name": "Amoxicillin 500",
+   "q": 0,
+   "p": 9
+  }
+ },
+ {
+  "path": "stock/h2__Atorvastatin_10",
+  "data": {
+   "h": "h2",
+   "name": "Atorvastatin 10",
+   "q": 90,
+   "p": 6
+  }
+ },
+ {
+  "path": "stock/h2__Pantoprazole_40",
+  "data": {
+   "h": "h2",
+   "name": "Pantoprazole 40",
+   "q": 120,
+   "p": 4
+  }
+ },
+ {
+  "path": "stock/h2__Cetirizine_10",
+  "data": {
+   "h": "h2",
+   "name": "Cetirizine 10",
+   "q": 0,
+   "p": 1.5
+  }
+ },
+ {
+  "path": "stock/h2__Azithromycin_500",
+  "data": {
+   "h": "h2",
+   "name": "Azithromycin 500",
+   "q": 25,
+   "p": 22
+  }
+ },
+ {
+  "path": "stock/h2__Amlodipine_5",
+  "data": {
+   "h": "h2",
+   "name": "Amlodipine 5",
+   "q": 140,
+   "p": 3
+  }
+ },
+ {
+  "path": "stock/h2__ORS_sachet",
+  "data": {
+   "h": "h2",
+   "name": "ORS sachet",
+   "q": 200,
+   "p": 20
+  }
+ },
+ {
+  "path": "stock/h2__Insulin_glargine",
+  "data": {
+   "h": "h2",
+   "name": "Insulin glargine",
+   "q": 0,
+   "p": 650
+  }
+ },
+ {
+  "path": "stock/h3__Paracetamol_650",
+  "data": {
+   "h": "h3",
+   "name": "Paracetamol 650",
+   "q": 500,
+   "p": 2
+  }
+ },
+ {
+  "path": "stock/h3__Metformin_500",
+  "data": {
+   "h": "h3",
+   "name": "Metformin 500",
+   "q": 300,
+   "p": 3
+  }
+ },
+ {
+  "path": "stock/h3__Amoxicillin_500",
+  "data": {
+   "h": "h3",
+   "name": "Amoxicillin 500",
+   "q": 80,
+   "p": 9
+  }
+ },
+ {
+  "path": "stock/h3__Atorvastatin_10",
+  "data": {
+   "h": "h3",
+   "name": "Atorvastatin 10",
+   "q": 160,
+   "p": 6
+  }
+ },
+ {
+  "path": "stock/h3__Pantoprazole_40",
+  "data": {
+   "h": "h3",
+   "name": "Pantoprazole 40",
+   "q": 220,
+   "p": 4
+  }
+ },
+ {
+  "path": "stock/h3__Cetirizine_10",
+  "data": {
+   "h": "h3",
+   "name": "Cetirizine 10",
+   "q": 150,
+   "p": 1.5
+  }
+ },
+ {
+  "path": "stock/h3__Azithromycin_500",
+  "data": {
+   "h": "h3",
+   "name": "Azithromycin 500",
+   "q": 70,
+   "p": 22
+  }
+ },
+ {
+  "path": "stock/h3__Amlodipine_5",
+  "data": {
+   "h": "h3",
+   "name": "Amlodipine 5",
+   "q": 0,
+   "p": 3
+  }
+ },
+ {
+  "path": "stock/h3__ORS_sachet",
+  "data": {
+   "h": "h3",
+   "name": "ORS sachet",
+   "q": 150,
+   "p": 20
+  }
+ },
+ {
+  "path": "stock/h3__Insulin_glargine",
+  "data": {
+   "h": "h3",
+   "name": "Insulin glargine",
+   "q": 20,
+   "p": 650
+  }
+ },
+ {
+  "path": "meta/info",
+  "data": {
+   "upd": ""
+  }
+ }
+]

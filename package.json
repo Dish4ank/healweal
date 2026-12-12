@@ -1,0 +1,12 @@
+{
+  "name": "healweal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HealWeal hospital network website and server.",
+  "scripts": {
+    "postinstall": "npm install --prefix backend --omit=dev",
+    "start": "node backend/server.js",
+    "seed": "node backend/seed.js"
+  },
+  "engines": { "node": ">=18" }
+}
