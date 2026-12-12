@@ -4,6 +4,7 @@
 // 30 s resend cooldown, max 3 sends per 15 min per number (then 10 min lock), IP rate limit.
 
 const path = require('path');
+const fs = require('fs');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const crypto = require('crypto');
 const express = require('express');
@@ -137,7 +138,9 @@ const otpLimiter = rateLimit({
   message: { ok: false, error: 'Too many requests from this network. Please try again later.' },
 });
 
-app.get('/api/health', (req, res) => res.json({ ok: true, otp: true, store: true, provider: SMS_PROVIDER }));
+// "ver" changes whenever index.html changes, so open pages know to reload themselves.
+const pageVer = () => { try { return String(Math.round(fs.statSync(path.join(__dirname, '..', 'index.html')).mtimeMs)); } catch { return ''; } };
+app.get('/api/health', (req, res) => { res.set('Cache-Control', 'no-store'); res.json({ ok: true, otp: true, store: true, provider: SMS_PROVIDER, ver: pageVer() }); });
 
 app.post('/api/otp/send', otpLimiter, async (req, res) => {
   const { mobile, purpose } = req.body || {};

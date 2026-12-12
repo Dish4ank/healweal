@@ -280,6 +280,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#blood">Blood bank</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Hospital login</a></div>
 <a class="em" href="tel:108">SOS 108</a>
 </div></nav>
+<button id="newver" class="dbst" type="button" hidden style="cursor:pointer;width:100%;border:0">A new version of HealWeal is ready. Tap here to load it.</button>
 <div id="dbst" class="dbst" role="status">Demo mode: data is saved on this device only</div>
 
 <section class="band hero" id="home"><div class="wrap front">
@@ -424,7 +425,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 
 <section class="band" id="staff"><div class="wrap">
 <h2>Staff portal</h2>
-<p class="muted">No password in this demo. A live site gives each role its own login and role-based access.</p>
+<p class="muted" id="sportal">No password in this demo. A live site gives each role its own login and role-based access.</p>
 <div class="panel" id="slogin" hidden style="max-width:520px"><h3>Hospital login</h3><p class="muted" style="margin-top:0">For hospitals in the HealWeal network. Log in to edit your hospital details, photos and building structure, manage beds, and make bills. Ask your HealWeal admin for an account.</p><p class="note" id="slnote" hidden></p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
 <p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="spwb" type="button">Change my password</button> <button class="chip sm" id="slogout">Log out</button></p>
 <form id="spwf" class="panel" hidden style="max-width:520px;margin-bottom:14px"><h3>Change my password</h3>
@@ -756,7 +757,7 @@ async function poll(){clearTimeout(pollT);
  pollT=setTimeout(poll,document.hidden?20000:5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SERVER)poll()});
 function goServer(){
- SERVER=true;LIVE=true;COLS.forEach(k=>S[k]=k==='patients'||k==='stock'?{}:[]);S.upd='';cur=undefined;
+ SERVER=true;LIVE=true;$('#sportal').textContent='Each hospital logs in with its own account and sees only its own hospital. Admins see every hospital.';COLS.forEach(k=>S[k]=k==='patients'||k==='stock'?{}:[]);S.upd='';cur=undefined;
  $('#reset').hidden=true;$('#aboutdata').textContent='Hospitals, doctors, patient files and transfers are kept in one HealWeal database on this server. Everyone sees beds, doctors and medicines. A patient sees only their own file, after OTP. Hospital staff log in to see and change everything.';
  dbst('Connecting to the HealWeal server…');gate();all();poll()}
 const myH=()=>staff&&staff.role!=='admin'&&staff.h?staff.h:'';
@@ -1046,7 +1047,7 @@ function billHtml(a){const h=H(a.h),b=a.bill||billOf(a);const ex=a.bill?(a.bill.
  <p>Bill no. <b>${esc(a.id)}</b><br>Patient: <b>${esc(a.name)}</b> · +91 ${esc(a.mob)}<br>${esc(WN(a.ward))}, bed ${a.bed} · ${fmtDate(a.in.slice(0,10))} to ${fmtDate((a.out||new Date().toISOString()).slice(0,10))}</p>
  <table class="bill"><tr><td>Room (${b.days} × ${rupee(a.rate)})</td><td>${rupee(b.room)}</td></tr>${ex.map(([t,v])=>`<tr><td>${esc(t)}</td><td>${rupee(v||0)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${rupee(b.total)}</td></tr>
  ${a.bill?`<tr><td>Paid (${esc(a.bill.mode)})</td><td>${rupee(a.bill.paid)}</td></tr><tr><td><b>Balance due</b></td><td><b>${rupee(a.bill.total-a.bill.paid)}</b></td></tr>`:''}</table>
- <p class="noprint"><button class="btn" type="button" onclick="window.print()">Print bill</button></p>`}
+ <p class="noprint"><button class="btn" type="button" data-print="1">Print bill</button></p>`}
 let billOpen=null;function refreshBill(){if(!billOpen||!$('#dlg').open||$('#dlgt').textContent!=='Hospital bill')return;const a=S.adm.find(x=>x.id===billOpen);if(a)$('#dlgb').innerHTML=billHtml(a)}
 function openBill(a){billOpen=a.id;$('#dlgt').textContent='Hospital bill';$('#dlgb').innerHTML=billHtml(a);try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
 function reports(){
@@ -1108,7 +1109,8 @@ function all(){fillSelects();bloodUI();breqPanel();bedMgr();refreshBill();if(!$(
 const verified=new Set(),OTPS={},boxes=$$('#otpgrid input');
 let otpRes=null,otpMob='',otpKey='records',otpTimer=0,smsT=0,REAL=false;
 const api=(u,body)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
-if(/^https?:$/.test(location.protocol))fetch('/api/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.otp){REAL=true;$('#otpnote').textContent='The code is sent by SMS to this mobile number.'}if(j&&j.store)goServer()}).catch(()=>{});
+let PVER='';function verCheck(){fetch('/api/health',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.ver)return;if(!PVER){PVER=j.ver;return}if(j.ver!==PVER){if(editing()){$('#newver').hidden=false}else location.reload()}}).catch(()=>{})}
+if(/^https?:$/.test(location.protocol))fetch('/api/health',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ver)PVER=j.ver;setInterval(verCheck,60000);if(j&&j.otp){REAL=true;$('#otpnote').textContent='The code is sent by SMS to this mobile number.'}if(j&&j.store)goServer()}).catch(()=>{});
 const mask=m=>m.slice(0,2)+'•••••'+m.slice(-3);
 const omsg=(t,ok)=>{$('#otpmsg').innerHTML=t?`<div class="note ${ok?'ok':''}">${t}</div>`:''};
 async function hashCode(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(otpMob+':'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of otpMob+':'+s)h=(h*31+c.charCodeAt(0))|0;return String(h)}}
@@ -1206,6 +1208,8 @@ $('#spwf').addEventListener('submit',async e=>{e.preventDefault();const n=$('#sp
  const j=await srv('POST','/api/staff/password',{old:$('#spwo').value,pass:n}).catch(()=>({error:'Network error. Try again.'}));
  if(!j.ok){$('#spwm').innerHTML=`<div class="note">${esc(j.error||'Could not change the password.')}</div>`;return}
  $('#spwf').reset();$('#spwf').hidden=true;toast('Password changed. Use the new password next time you log in.')});
+$('#newver').addEventListener('click',()=>location.reload());
+document.addEventListener('click',e=>{if(e.target.closest('[data-print]'))window.print()});
 $('#lgh').addEventListener('change',changeLog);$('#lgr').addEventListener('click',changeLog);
 $('#bgsel').addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(!b)return;bgPick=b.dataset.bg;bloodUI()});
 $('#bmh').addEventListener('change',()=>{selBed=0;bedMgr()});$('#bmw').addEventListener('change',()=>{selBed=0;bedMgr()});
