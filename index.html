@@ -355,7 +355,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 
 <section class="band zone" id="blood"><div class="wrap">
 <h2>Blood bank</h2>
-<p class="muted">See which HealWeal hospital has your blood group right now. Choose a group to find the nearest stock. Units change fast, so call the hospital before you go.</p>
+<p class="muted">Choose the blood group you need. We show only the HealWeal hospitals that have it right now. Units change fast, so call the hospital before you go.</p>
 <div class="bgchips picker" id="bgsel" role="group" aria-label="Blood group"></div>
 <p class="bsum" id="bsum" aria-live="polite"></p>
 <div id="bblist"></div>
@@ -1053,16 +1053,13 @@ function deskPreview(){const m=$('#rmob').value.trim();$('#rprev').innerHTML=/^[
 const BG=['A+','A-','B+','B-','O+','O-','AB+','AB-'];let bgPick='';
 const hasBB=h=>(h.fac||[]).includes('bloodbank')||Object.values(h.blood||{}).some(v=>v>0);
 function bloodUI(){
- if(!$('#bgsel').children.length)$('#bgsel').innerHTML=['',...BG].map(g=>`<button class="chip" type="button" data-bg="${g}" aria-pressed="${g===bgPick}">${g||'All groups'}</button>`).join('');
+ if(!$('#bgsel').children.length)$('#bgsel').innerHTML=BG.map(g=>`<button class="chip" type="button" data-bg="${g}" aria-pressed="false">${g}</button>`).join('');
  $$('#bgsel [data-bg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===bgPick));
- let L=S.hosp.filter(hasBB);
- if(bgPick)L=L.slice().sort((a,b)=>((b.blood||{})[bgPick]||0)-((a.blood||{})[bgPick]||0));
- if(bgPick){const w=L.filter(h=>((h.blood||{})[bgPick]||0)>0),t=w.reduce((s,h)=>s+h.blood[bgPick],0);
-  $('#bsum').innerHTML=w.length?`<b>${bgPick}</b>: ${t} unit${t>1?'s':''} available at ${w.length} hospital${w.length>1?'s':''}.`:`<b>${bgPick}</b> is not available in any HealWeal hospital right now. Call 108 or the nearest government blood bank.`}
- else $('#bsum').textContent=L.length?L.length+' HealWeal hospital'+(L.length>1?'s have':' has')+' a blood bank.':'';
- $('#bblist').innerHTML=L.map(h=>{const b=h.blood||{};return `<div class="bbh"><h3>${esc(h.name)}</h3><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.bloodUpd?' · updated '+fmtDate(h.bloodUpd.slice(0,10))+' '+new Date(h.bloodUpd).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}</span>
- <div class="bgrid">${BG.map(g=>{const v=+b[g]||0;return `<div class="${v===0?'no':v<5?'lo':''}${g===bgPick?' sel':''}" title="${g}: ${v} units"><b>${g}</b><span>${v?v+' unit'+(v>1?'s':''):'Out'}</span></div>`}).join('')}</div>
- <a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call blood bank</a>`:''}</div>`}).join('')||'<p class="muted">No hospital has added its blood bank yet.</p>'}
+ if(!bgPick){$('#bsum').innerHTML='Which blood group do you need? Tap it above.';$('#bblist').innerHTML='';return}
+ const L=S.hosp.filter(h=>((h.blood||{})[bgPick]||0)>0).sort((a,b)=>b.blood[bgPick]-a.blood[bgPick]),t=L.reduce((s,h)=>s+h.blood[bgPick],0);
+ $('#bsum').innerHTML=L.length?`<b>${bgPick}</b> blood: ${t} unit${t>1?'s':''} available at ${L.length} hospital${L.length>1?'s':''}.`:`<b>${bgPick}</b> blood is not available in any HealWeal hospital right now. Call 108 or the nearest government blood bank.`;
+ $('#bblist').innerHTML=L.map(h=>{const v=h.blood[bgPick];return `<div class="bbh"><h3>${esc(h.name)} <span class="tag ${v<5?'':'g'}">${bgPick}: ${v} unit${v>1?'s':''}${v<5?' (low)':''}</span></h3><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.bloodUpd?' · updated '+fmtDate(h.bloodUpd.slice(0,10))+' '+new Date(h.bloodUpd).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}</span>
+ <p style="margin:10px 0 0"><a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call blood bank</a>`:''}</p></div>`}).join('')}
 function all(){fillSelects();bloodUI();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
 
 /* OTP engine: real SMS through the HealWeal server when available, on-screen SMS otherwise */
