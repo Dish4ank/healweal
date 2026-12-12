@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a7a">
-<title>HealWeal</title>
+<title>HealWeal | Heal Better, Live Wealthier</title>
+<meta name="description" content="HealWeal: Heal Better, Live Wealthier. Live hospital beds, doctor booking and your health file across every HealWeal hospital.">
+<meta property="og:title" content="HealWeal | Heal Better, Live Wealthier">
 <meta name="claude:search" content="HealWeal is a mobile-first multi-hospital network website: live bed boards, doctor search with OTP-verified booking, a patient record portal, and patient transfer between hospitals with OTP consent so the receiving hospital gets the full history. Staff can add hospitals, doctors and patient records, update beds and run a pharmacy queue. Royal-blue and cyan brand look with a logo splash screen, like a hospital information system or HMS app.">
 <link rel="icon" href="logo-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -237,6 +239,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 }
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft)}.doc{grid-template-columns:44px minmax(0,1fr)}.doc .btn{grid-column:1/-1}.av{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){#splash .load i{animation-duration:.3s}}
+.slogan{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 15px Poppins,sans-serif;letter-spacing:.3px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -256,6 +259,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 
 <section class="band hero" id="home"><div class="wrap front">
 <div>
+<p class="slogan">Heal Better, Live Wealthier</p>
 <h1>Your health file follows you to every hospital</h1>
 <p class="lead">Live beds across the HealWeal network, the right specialist in two taps, and a patient record that moves with you when you change hospitals, unlocked only by your OTP.</p>
 <div class="cta"><a class="btn lite" href="#doctors">Book a doctor</a><a class="btn glass" href="#portal">My records</a><a class="btn glass" href="#transfer">Transfer a patient</a></div>
