@@ -37,20 +37,25 @@ a{color:var(--royal)}
 #splash{position:fixed;inset:0;z-index:60;background:#fff;display:grid;place-items:center;align-content:center;gap:10px;padding:24px;color:#0b2a7a;overflow:hidden;transition:opacity .6s ease,transform .6s ease,visibility .6s}
 #splash.out{opacity:0;visibility:hidden;transform:scale(1.12)}
 #splash .stage{position:relative;width:min(84vw,520px);aspect-ratio:640/442}
-#splash .full{position:absolute;inset:0;width:100%;height:auto;opacity:0;transform:scale(1.18);animation:emerge .9s cubic-bezier(.2,.8,.2,1) 1.85s forwards}
-#splash .plus{position:absolute;left:50%;top:44%;width:110px;height:110px;margin:-55px 0 0 -55px;z-index:3;transform:scale(0) rotate(-270deg);animation:spin .95s cubic-bezier(.3,1.3,.5,1) .1s forwards,beat .35s ease-in-out 1.05s 2 alternate,pop .3s ease-in 1.75s forwards}
-#splash .plus rect{fill:#1456d6}
-#splash .spark{position:absolute;left:50%;top:44%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#2f7bff;z-index:2;opacity:0;animation:spark .7s ease-out 1.75s forwards}
-#splash .flood{position:absolute;inset:0;z-index:4;background:#1456d6;clip-path:circle(0% at 50% 44%);animation:flood 1.15s cubic-bezier(.7,0,.3,1) 1.75s forwards;pointer-events:none}
+#splash .rays{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(47,123,255,.07) 0 8deg,transparent 8deg 20deg);border-radius:50%;-webkit-mask-image:radial-gradient(circle,transparent 0 30%,#000 55%);mask-image:radial-gradient(circle,transparent 0 30%,#000 55%);opacity:0;animation:raysin 1s ease 1.2s forwards,raysspin 14s linear 1.2s infinite;pointer-events:none}
+#splash .full{position:absolute;inset:0;width:100%;height:auto;opacity:0;transform:scale(.88);animation:emerge 1s cubic-bezier(.2,.8,.2,1) 1.25s forwards}
+#splash .cur{position:absolute;top:0;bottom:0;width:50.5%;z-index:4;background:repeating-linear-gradient(90deg,#0b3fa8 0 26px,#1456d6 26px 44px,#0e4ac2 44px 60px);box-shadow:0 0 30px rgba(0,0,0,.25);pointer-events:none}
+#splash .cur.l{left:0;transform-origin:left top;animation:openl 1.15s cubic-bezier(.7,0,.2,1) 1.05s forwards}
+#splash .cur.r{right:0;transform-origin:right top;animation:openr 1.15s cubic-bezier(.7,0,.2,1) 1.05s forwards}
+#splash .valance{position:absolute;left:0;right:0;top:0;height:7vh;z-index:5;background:#082f80;border-bottom:4px solid #2f7bff;animation:valup .6s ease 2.1s forwards;pointer-events:none}
+#splash .seal{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;z-index:6;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(255,255,255,.25),0 8px 30px rgba(0,0,0,.3);transform:scale(0);animation:sealin .55s cubic-bezier(.3,1.6,.5,1) .2s forwards,sealout .35s ease-in .9s forwards;pointer-events:none}
+#splash .seal img{width:70%;height:auto;clip-path:inset(0 0 3.5% 0)}
 #splash .shine{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#splash .shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:22%;left:-40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine .9s ease 2.85s forwards}
-#splash .sptag{font-weight:700;letter-spacing:.32em;text-transform:uppercase;font-size:.72rem;color:#5b6f9c;opacity:0;transform:translateY(8px);animation:tagup .6s ease 2.8s forwards}
-#splash button{position:relative;z-index:5;font:inherit;font-weight:700;color:#1456d6;background:none;border:0;min-height:44px;padding:8px 18px;cursor:pointer;opacity:.75}
-@keyframes spin{to{transform:scale(1) rotate(0)}}
-@keyframes beat{from{transform:scale(1)}to{transform:scale(1.18)}}
-@keyframes pop{to{transform:scale(2.4) rotate(45deg);opacity:0}}
-@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(min(38vw,230px)) scale(.4)}}
-@keyframes flood{0%{clip-path:circle(0% at 50% 44%)}45%,55%{clip-path:circle(150% at 50% 44%)}100%{clip-path:circle(0% at 50% 44%)}}
+#splash .shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:22%;left:-40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shine .9s ease 2.4s forwards}
+#splash .sptag{position:relative;z-index:1;font-weight:700;letter-spacing:.32em;text-transform:uppercase;font-size:.72rem;color:#5b6f9c;opacity:0;transform:translateY(8px);animation:tagup .6s ease 2.3s forwards}
+#splash button{position:relative;z-index:7;font:inherit;font-weight:700;color:#1456d6;background:none;border:0;min-height:44px;padding:8px 18px;cursor:pointer;opacity:.75}
+@keyframes sealin{to{transform:scale(1)}}
+@keyframes sealout{to{transform:scale(1.3);opacity:0}}
+@keyframes openl{0%{transform:none}20%{transform:translateX(2%) skewX(1deg)}100%{transform:translateX(-102%) skewX(-6deg)}}
+@keyframes openr{0%{transform:none}20%{transform:translateX(-2%) skewX(-1deg)}100%{transform:translateX(102%) skewX(6deg)}}
+@keyframes valup{to{transform:translateY(-110%)}}
+@keyframes raysin{to{opacity:1}}
+@keyframes raysspin{to{transform:rotate(360deg)}}
 @keyframes emerge{to{opacity:1;transform:none}}
 @keyframes shine{to{left:120%}}
 @keyframes tagup{to{opacity:1;transform:none}}
@@ -276,21 +281,22 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
  .cta .btn{flex:1 1 9em}
 }
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft)}.doc{grid-template-columns:44px minmax(0,1fr)}.doc .btn{grid-column:1/-1}.av{width:44px;height:44px}}
-@media(prefers-reduced-motion:reduce){#splash *,#splash *::after{animation:none!important}#splash .plus,#splash .spark,#splash .flood{display:none}#splash .full,#splash .sptag{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#splash *,#splash *::after{animation:none!important}#splash .cur,#splash .valance,#splash .seal,#splash .rays{display:none}#splash .full,#splash .sptag{opacity:1;transform:none}}
 .slogan{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 15px Poppins,sans-serif;letter-spacing:.3px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="splash" role="dialog" aria-label="HealWeal">
+<span class="rays" aria-hidden="true"></span>
 <div class="stage">
 <img class="full" src="logo-full.png" alt="HealWeal — Heal Better Live Wealthier" width="640" height="442">
 <span class="shine" aria-hidden="true"></span>
 </div>
-<svg class="plus" viewBox="0 0 100 100" aria-hidden="true"><rect x="36" y="8" width="28" height="84" rx="9"/><rect x="8" y="36" width="84" height="28" rx="9"/></svg>
-<span class="spark" style="--a:0deg" aria-hidden="true"></span><span class="spark" style="--a:45deg" aria-hidden="true"></span><span class="spark" style="--a:90deg" aria-hidden="true"></span><span class="spark" style="--a:135deg" aria-hidden="true"></span><span class="spark" style="--a:180deg" aria-hidden="true"></span><span class="spark" style="--a:225deg" aria-hidden="true"></span><span class="spark" style="--a:270deg" aria-hidden="true"></span><span class="spark" style="--a:315deg" aria-hidden="true"></span>
-<span class="flood" aria-hidden="true"></span>
 <p class="sptag">One network · Every hospital</p>
+<span class="cur l" aria-hidden="true"></span><span class="cur r" aria-hidden="true"></span>
+<span class="valance" aria-hidden="true"></span>
+<span class="seal" aria-hidden="true"><img src="logo-icon.png" alt="" width="146" height="126"></span>
 <button type="button" id="skip">Enter website</button>
 </div>
 
