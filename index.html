@@ -36,6 +36,13 @@ a{color:var(--royal)}
 /* splash */
 #splash{position:fixed;inset:0;z-index:60;background:#fff;display:grid;place-items:center;align-content:center;gap:10px;padding:24px;color:#0b2a7a;overflow:hidden;transition:opacity .6s ease,transform .6s ease,visibility .6s}
 #splash.out{opacity:0;visibility:hidden;transform:scale(1.12)}
+body.staffmode>nav,body.staffmode>#dbst,body.staffmode>section.band:not(#staff),body.staffmode>footer,body.staffmode>#tabbar,body.staffmode #staff>.wrap>h2,body.staffmode #sportal{display:none!important}
+body.staffmode #staff{min-height:100vh;padding-top:18px}
+#shead{display:none}
+body.staffmode #shead{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#0b3fa8,#1456d6);color:#fff}
+#shead img{width:52px;height:auto;border-radius:10px;background:#fff;padding:4px}
+#shead b{display:block;font-size:1.15rem;line-height:1.2}
+#shead span{opacity:.85;font-size:.9rem}
 #splash .stage{position:relative;width:min(84vw,520px);aspect-ratio:640/442;display:grid;place-items:center}
 #splash .ecg{position:absolute;left:-30vw;right:-30vw;top:24%;width:calc(100% + 60vw);height:90px;overflow:visible;animation:ecgout .4s ease 1.25s forwards}
 #splash .ecg path{fill:none;stroke:#1456d6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:ecgdraw 1.1s cubic-bezier(.6,.1,.3,1) .15s forwards}
@@ -447,6 +454,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <h2>Staff portal</h2>
 <p class="muted" id="sportal">No password in this demo. A live site gives each role its own login and role-based access.</p>
 <div class="panel" id="slogin" hidden style="max-width:520px"><h3>Hospital login</h3><p class="muted" style="margin-top:0">For hospitals in the HealWeal network. Log in to edit your hospital details, photos and building structure, manage beds, and make bills. Ask your HealWeal admin for an account.</p><p class="note" id="slnote" hidden></p><form id="slf"><div class="row"><div><label for="su">Username</label><input id="su" autocomplete="username" autocapitalize="none" required></div><div><label for="spw">Password</label><input id="spw" type="password" autocomplete="current-password" required></div></div><button class="btn" type="submit">Log in</button></form><div id="slmsg"></div></div>
+<div id="shead"><img src="logo-icon.png" alt="" width="146" height="126"><div><b id="shname">Hospital workspace</b><span>HealWeal · Heal Better, Live Wealthier</span></div></div>
 <p id="sbar" hidden style="margin:0 0 12px">Logged in as <b id="swho"></b> <button class="chip sm" id="spwb" type="button">Change my password</button> <button class="chip sm" id="slogout">Log out</button></p>
 <form id="spwf" class="panel" hidden style="max-width:520px;margin-bottom:14px"><h3>Change my password</h3>
 <label for="spwo">Current password</label><input id="spwo" type="password" required autocomplete="current-password">
@@ -789,6 +797,9 @@ let pendEdit='';function openEdit(id){if(SERVER&&!staff){pendEdit=id;$('#slnote'
 function gate(){
  const ok=!SERVER||!!staff;$('#staffwrap').hidden=!ok;$('#slogin').hidden=ok;$('#sbar').hidden=!(SERVER&&staff);
  if(staff)$('#swho').textContent=staff.name+(staff.role==='admin'?' (admin)':'');
+ const sm=!!(SERVER&&staff),was=document.body.classList.contains('staffmode');document.body.classList.toggle('staffmode',sm);
+ if(sm){const hh=staff.h&&S.hosp.find(h=>h.id===staff.h);$('#shname').textContent=hh?hh.name:'All HealWeal hospitals'}
+ if(sm!==was)scrollTo(0,0);
  $$('.staffonly').forEach(e=>e.hidden=!ok);$$('.staffnote').forEach(e=>e.hidden=ok);
  if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh','#brqh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
  const mh=myH();$('#tadmin').textContent=mh?'My hospital':'Admin';$('#hfpanel').hidden=!!mh;$('#adel').hidden=!!mh;$('#addh').hidden=!!mh;
@@ -868,9 +879,11 @@ const rupee=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 
 /* splash */
-const hideSplash=()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').hidden=true,520)};
-$('#skip').addEventListener('click',hideSplash);$('#splash').addEventListener('click',e=>{if(e.target.id!=='skip')hideSplash()});
-setTimeout(hideSplash,matchMedia('(prefers-reduced-motion: reduce)').matches?900:3900);
+let splashT=0;const hideSplash=()=>{clearTimeout(splashT);$('#splash').classList.add('out');setTimeout(()=>{if($('#splash').classList.contains('out'))$('#splash').hidden=true},620)};
+function bindSplash(){$('#skip').addEventListener('click',hideSplash);$('#splash').addEventListener('click',e=>{if(e.target.id!=='skip')hideSplash()})}
+bindSplash();
+function playSplash(){const old=$('#splash'),n=old.cloneNode(true);n.hidden=false;n.classList.remove('out');old.replaceWith(n);bindSplash();clearTimeout(splashT);splashT=setTimeout(hideSplash,matchMedia('(prefers-reduced-motion: reduce)').matches?900:3900)}
+splashT=setTimeout(hideSplash,matchMedia('(prefers-reduced-motion: reduce)').matches?900:3900);
 
 /* selects */
 function bdocs(){const h=$('#bhosp').value,v=$('#bdoc').value,L=S.docs.filter(d=>d.h===h);$('#bdoc').innerHTML=L.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} · ${esc(d.q)}</option>`).join('')||'<option value="">No doctors in this hospital yet</option>';if(v&&L.some(d=>d.id===v))$('#bdoc').value=v}
@@ -1401,7 +1414,7 @@ $('#slf').addEventListener('submit',async e=>{e.preventDefault();$('#slmsg').inn
  try{const r=await fetch('/api/staff/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:$('#su').value.trim(),pass:$('#spw').value})});const j=await r.json();
   if(!j.ok){$('#slmsg').innerHTML=`<div class="note">${esc(j.error||'Login failed.')}</div>`;return}
   staff={token:j.token,role:j.role,name:j.name,h:j.h||'',user:$('#su').value.trim().toLowerCase(),exp:Date.now()+11.5*3600e3};try{localStorage.setItem('hw-staff',JSON.stringify(staff))}catch(x){}
-  $('#slf').reset();gate();prev='';poll();toast('Welcome, '+j.name);if(pendEdit||staff.h){const id=pendEdit||staff.h;pendEdit='';$('#slnote').hidden=true;setTimeout(()=>openEdit(id),400)}}
+  $('#slf').reset();playSplash();gate();prev='';poll();setTimeout(()=>toast('Welcome, '+j.name),3200);if(pendEdit||staff.h){const id=pendEdit||staff.h;pendEdit='';$('#slnote').hidden=true;setTimeout(()=>openEdit(id),400)}}
  catch(x){$('#slmsg').innerHTML='<div class="note">Network error. Try again.</div>'}});
 $('#slogout').addEventListener('click',()=>{staff=null;gate.done=0;try{localStorage.removeItem('hw-staff')}catch(e){}gate();prev='';poll();toast('Logged out of staff portal')});
 $('#uf').addEventListener('submit',async e=>{e.preventDefault();
