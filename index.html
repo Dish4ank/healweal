@@ -249,6 +249,25 @@ details.rmore{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
 .tl li.transfer::before{background:var(--cyan)}.tl li.bill::before{background:var(--soft)}
 .tl .d{font-size:14px;color:var(--soft)}
 .tl p{margin:2px 0 0;font-size:15px;white-space:pre-line}
+.dash{margin-bottom:18px}.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.dhead h3{margin:0}.dhead select{max-width:260px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);position:relative;overflow:hidden}
+.kpi small{display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}.kpi b{display:block;font:700 24px Poppins,sans-serif;margin:2px 0}.kpi span{font-size:12.5px;color:var(--soft)}
+.kpi .up{color:#16a34a;font-weight:700}.kpi .dn{color:var(--red);font-weight:700}.kpi::after{content:"";position:absolute;right:-18px;top:-18px;width:60px;height:60px;border-radius:50%;background:var(--kc,var(--royal));opacity:.12}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.chart{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.chart h4{margin:0 0 6px;font:700 15px Poppins,sans-serif}.chart svg{width:100%;height:auto;display:block}
+.chart svg text{fill:var(--soft);font:11px "Nunito Sans",sans-serif}.chart .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--soft)}.chart .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.wbar{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:8px;align-items:center;margin:8px 0;font-size:14px}.wbar .meter{margin:0}.wbar b{text-align:right;font-size:13px}
+.alerts{list-style:none;padding:0;margin:0;display:grid;gap:6px}.alerts li{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--zone)}.alerts li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--royal)}.alerts li.r i{background:var(--red)}.alerts li.a i{background:#f5a524}
+.sbar{height:6px;border-radius:3px;background:var(--zone);overflow:hidden;margin-top:4px;min-width:60px}.sbar i{display:block;height:100%;background:var(--free)}.sbar i.lo{background:#f5a524}.sbar i.no{background:var(--red)}
+.salert{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.salert div{border-radius:12px;padding:10px 12px;border:1.5px solid var(--line)}.salert b{display:block;font:700 22px Poppins,sans-serif}.salert span{font-size:13px;color:var(--soft)}
+.salert .r{border-color:var(--red)}.salert .r b{color:var(--red)}.salert .a{border-color:#f5a524}.salert .a b{color:#d48806}
+.amb-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.sosbig{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border-radius:16px;background:var(--red);color:#fff!important;font:800 22px Poppins,sans-serif;text-decoration:none;margin:10px 0}
+.ambcard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.ambcard.new{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent)}
+.ambcard .act{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.ambcard .act select,.ambcard .act input{width:auto;margin:0;min-height:36px;padding:4px 8px}
+.dcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}.dcgrid div{background:var(--zone);border-radius:12px;padding:10px 12px}.dcgrid b{display:block;font:700 20px Poppins,sans-serif}.dcgrid span{font-size:13px;color:var(--soft)}
+.upibox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed var(--royal);border-radius:14px;padding:12px;margin:10px 0}.upibox img{width:140px;height:140px;background:#fff;border-radius:8px;padding:4px}
 .aov{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-bottom:20px}
 .ovc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
 .meter{height:10px;border-radius:5px;background:var(--zone);overflow:hidden;margin:5px 0 3px}
@@ -317,7 +336,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 
 <nav><div class="wrap">
 <a class="logo" href="#home"><img src="logo-icon.png" alt="" width="46" height="40"><span>Heal<b>Weal</b></span></a>
-<div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#blood">Blood bank</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Hospital login</a></div>
+<div class="links"><a href="#beds">Live beds</a><a href="#doctors">Doctors</a><a href="#portal">My records</a><a href="#amb">Ambulance</a><a href="#blood">Blood bank</a><a href="#care">Lab &amp; Medical</a><a href="#transfer">Transfer</a><a href="#staff">Hospital login</a></div>
 <a class="em" href="tel:108">SOS 108</a>
 </div></nav>
 <button id="newver" class="dbst" type="button" hidden style="cursor:pointer;width:100%;border:0">A new version of HealWeal is ready. Tap here to load it.</button>
@@ -392,6 +411,26 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 </div>
 </div>
 <div class="panel" id="record"></div>
+</div></section>
+
+<section class="band" id="amb"><div class="wrap">
+<h2>Ambulance</h2>
+<div class="amb-hero"><div>
+<p class="muted" style="margin-top:0">In a life-threatening emergency, call 108 first. You can also ask a HealWeal hospital to send its ambulance. The hospital sees your request at once and calls you back.</p>
+<a class="sosbig" href="tel:108">Call 108 now</a>
+<div id="ambcall"></div>
+<div id="ambme"></div>
+</div>
+<div class="panel"><h3>Request a hospital ambulance</h3>
+<form id="abf">
+<div class="row"><div><label for="abn">Patient name</label><input id="abn" required maxlength="80"></div><div><label for="abm">Your mobile</label><input id="abm" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required></div></div>
+<label for="abt">What happened?</label><select id="abt"><option value="accident">Accident or injury</option><option value="heart">Chest pain or heart problem</option><option value="breathing">Breathing problem</option><option value="pregnancy">Pregnancy or delivery</option><option value="stroke">Stroke, fainting or fits</option><option value="other">Other</option></select>
+<label for="aba">Pickup address</label><textarea id="aba" maxlength="200" placeholder="House, street, area"></textarea>
+<div class="row"><div><label for="abl">Landmark</label><input id="abl" maxlength="100" placeholder="Near City Mall"></div><div><label for="abp">Patients</label><input id="abp" type="number" min="1" max="9" value="1"></div></div>
+<label for="abh">Hospital</label><select id="abh"></select>
+<p><button class="chip sm" type="button" id="abgeo">Use my current location</button> <span class="muted" id="abgeot"></span></p>
+<button class="btn red" type="submit">Verify mobile and send request</button>
+</form><div id="abmsg"></div></div></div>
 </div></section>
 
 <section class="band zone" id="blood"><div class="wrap">
@@ -474,9 +513,14 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <div class="row"><div><label for="spwn">New password (10+ characters)</label><input id="spwn" type="password" required minlength="10" autocomplete="new-password"></div><div><label for="spwn2">New password again</label><input id="spwn2" type="password" required minlength="10" autocomplete="new-password"></div></div>
 <button class="btn" type="submit">Save new password</button> <button class="chip sm" type="button" id="spwx">Cancel</button><div id="spwm" aria-live="polite"></div></form>
 <div id="staffwrap">
-<div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true" id="tadmin">Admin</button><button class="chip" data-t="admin" data-edit="1" aria-pressed="false" id="tedit">Edit hospital details</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="blood" aria-pressed="false">Blood requests <span id="brqn"></span></button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store</button></div>
+<div class="tabs" role="tablist" style="margin-bottom:16px"><button class="chip" data-t="admin" aria-pressed="true" id="tadmin">Admin</button><button class="chip" data-t="admin" data-edit="1" aria-pressed="false" id="tedit">Edit hospital details</button><button class="chip" data-t="bed" aria-pressed="false">Bed manager</button><button class="chip" data-t="rep" aria-pressed="false">Bills &amp; reports</button><button class="chip" data-t="desk" aria-pressed="false">Records desk</button><button class="chip" data-t="doc" aria-pressed="false">Doctor</button><button class="chip" data-t="appt" aria-pressed="false">Appointments <span id="apn"></span></button><button class="chip" data-t="amb" aria-pressed="false">Ambulance <span id="ambn"></span></button><button class="chip" data-t="blood" aria-pressed="false">Blood requests <span id="brqn"></span></button><button class="chip" data-t="lab" aria-pressed="false">Laboratory</button><button class="chip" data-t="pharm" aria-pressed="false">Medical store <span id="stkn"></span></button></div>
 
 <div id="t-admin">
+<div class="panel dash" id="dashp"><div class="dhead"><h3>Dashboard</h3><select id="dashh" aria-label="Dashboard hospital"></select></div>
+<div class="kpis" id="kpis"></div>
+<div class="charts"><div class="chart"><h4>Revenue, last 6 months</h4><div id="ch-rev"></div></div><div class="chart"><h4>Admissions and discharges, last 14 days</h4><div id="ch-adm"></div></div>
+<div class="chart"><h4>Where the money comes from (this month)</h4><div id="ch-mix"></div></div><div class="chart"><h4>Bed occupancy now</h4><div id="ch-bed"></div></div>
+<div class="chart"><h4>Needs attention</h4><ul class="alerts" id="ch-alert"></ul></div><div class="chart"><h4>Top doctors this month (appointments)</h4><div id="ch-doc"></div></div></div></div>
 <div class="panel" style="margin-bottom:18px"><h3>Network overview</h3><div class="aov" id="aov"></div></div>
 <div class="two">
 <div class="panel" id="epanel">
@@ -486,6 +530,7 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <label for="aname">Hospital name</label><input id="aname" maxlength="80">
 <div class="row"><div><label for="aaddr">Address</label><input id="aaddr" maxlength="120"></div><div><label for="acity">City</label><input id="acity" maxlength="40"></div></div>
 <label for="aphone">Phone</label><input id="aphone" inputmode="tel" maxlength="30">
+<label for="aupi">UPI ID for online payments</label><input id="aupi" maxlength="60" autocapitalize="none" placeholder="sevacity@okhdfcbank">
 <div class="scroll"><table class="stack" style="margin-top:12px"><thead><tr><th>Ward</th><th>Total beds</th><th>In use</th><th>₹/day</th><th>Free</th></tr></thead><tbody id="abeds"></tbody></table></div>
 <p class="muted" style="margin:4px 0 0">"In use" changes by itself when patients are admitted or discharged in the Bed manager.</p>
 <label>Facilities</label><div class="checks" id="afac"></div>
@@ -532,6 +577,8 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <div class="panel" id="lgpanel" hidden style="margin-top:18px"><h3>Change history</h3><p class="muted" style="margin-top:0">Every change made by hospital staff, newest first: who did it, when, and what changed.</p>
 <div class="row"><div><label for="lgh">Hospital</label><select id="lgh"></select></div><div style="align-self:end"><button class="btn ghost" type="button" id="lgr">Refresh</button></div></div>
 <ul class="list" id="lgl"></ul></div>
+<div class="panel" id="bkpanel" hidden style="margin-top:18px"><h3>Backup</h3><p class="muted" style="margin-top:0">Download a full copy of all hospitals, patients, bills, stock and history. Passwords are never included. The server also saves one copy every day by itself and keeps the last 14 days.</p>
+<button class="btn" type="button" id="bkdl">Download full backup</button><ul class="list" id="bkl"></ul></div>
 <div class="panel" id="upanel" hidden style="margin-top:18px"><h3>Staff accounts</h3><p class="muted" style="margin-top:0">Give each person their own login. Admins can also add and remove accounts.</p><ul class="list" id="ulist"></ul>
 <form id="uf"><div class="row"><div><label for="uu">Username</label><input id="uu" required autocapitalize="none" pattern="[a-z0-9._\-]{3,30}" placeholder="seva.reception"></div><div><label for="un">Full name</label><input id="un" placeholder="Reception, Seva City"></div></div>
 <div class="row"><div><label for="upw">Password (10+ characters)</label><input id="upw" type="password" minlength="10" required autocomplete="new-password"></div><div><label for="ur">Role</label><select id="ur"><option value="staff">Staff</option><option value="admin">Admin</option></select></div></div>
@@ -563,6 +610,11 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 <button class="btn ghost" id="rcsv" type="button" style="margin-top:14px">Download all bills (Excel/CSV)</button>
 </details>
 </div>
+<div class="panel" style="margin-top:18px" id="upip"><h3>Online UPI payments to check <span id="upin"></span></h3><p class="muted" style="margin-top:0">Patients who paid by UPI send their UPI reference (UTR) here. Check it in your bank app, then confirm. Confirming adds the payment to the bill.</p><ul class="list" id="upil"></ul></div>
+<div class="panel" style="margin-top:18px" id="dcp"><div class="rtop"><h3>Day close</h3><input id="dcd" type="date" style="max-width:190px;margin:0" aria-label="Day"></div>
+<p class="muted" style="margin:6px 0 0">All money taken on this day, by payment type and by staff member. Uses the hospital chosen above.</p>
+<div class="dcgrid" id="dcsum"></div><div class="two" style="gap:12px"><div><h3 style="font-size:16px">By staff member</h3><ul class="list" id="dcstaff"></ul></div><div><h3 style="font-size:16px">Every payment</h3><ul class="list" id="dclist"></ul></div></div>
+<p id="dcst" class="muted"></p><button class="btn" type="button" id="dcclose">Close the day</button> <button class="btn ghost" type="button" id="dcpdf">Download day close (PDF)</button></div>
 <div class="panel" style="margin-top:18px"><h3>Patient expense report</h3><label for="pexm">Patient mobile</label><input id="pexm" inputmode="numeric" maxlength="10" placeholder="9876543210"><div id="pex"></div></div>
 </div>
 
@@ -602,6 +654,17 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 </div>
 </div></div>
 
+<div id="t-appt" hidden><div class="panel"><div class="rtop"><h3>Appointments and reminders</h3><div class="rq" id="apday"><button class="chip sm" type="button" data-apd="0">Today</button><button class="chip sm" type="button" data-apd="1" aria-pressed="true">Tomorrow</button></div></div>
+<label for="aph">Hospital</label><select id="aph" style="max-width:440px"></select>
+<p class="muted">Send each patient a reminder by WhatsApp or SMS. Every evening after 6 pm the server also sends an SMS reminder by itself for tomorrow's appointments that have none yet (when a real SMS service is connected).</p>
+<div class="dcgrid" id="apsum"></div>
+<button class="btn ghost" type="button" id="apall">Send SMS reminder to everyone not reminded</button>
+<ul class="list" id="apl" style="margin-top:12px"></ul></div></div>
+
+<div id="t-amb" hidden><div class="panel"><h3>Ambulance requests</h3><p class="muted" style="margin-top:0">New requests are at the top and stay red until a hospital accepts them. Call the patient, accept, set the time to arrive, then update as the ambulance moves.</p>
+<label for="ambh">Show</label><select id="ambh" style="max-width:440px"></select>
+<div id="ambl" style="display:grid;gap:10px;margin-top:12px"></div></div></div>
+
 <div id="t-blood" hidden>
 <div class="panel"><h3>Blood requests</h3><p class="muted" style="margin-top:0">Patients ask for blood here. The most urgent request is at the top. Accepting a request takes the units out of your blood bank stock.</p>
 <label for="brqh">Hospital</label><select id="brqh"></select>
@@ -617,12 +680,14 @@ footer img{width:180px;background:#fff;border-radius:12px;padding:8px}
 
 <div id="t-pharm" hidden>
 <label for="phosp">Medical store</label><select id="phosp" style="max-width:440px"></select>
+<div class="panel" style="margin-top:14px"><h3>Stock alerts</h3><div class="salert" id="salert"></div><ul class="alerts" id="slist"></ul></div>
 <div class="two" style="margin-top:14px">
 <div class="panel"><h3>Incoming prescriptions</h3><ul class="list" id="pq"></ul></div>
-<div class="panel"><h3>Medicine stock</h3><div class="scroll"><table><thead><tr><th>Medicine</th><th>Stock</th><th>₹/unit</th></tr></thead><tbody id="stock"></tbody></table></div>
+<div class="panel"><h3>Medicine stock</h3><div class="scroll"><table><thead><tr><th>Medicine</th><th>Stock</th><th>₹/unit</th><th>Expiry</th></tr></thead><tbody id="stock"></tbody></table></div>
 <h3 style="margin-top:16px">Restock or add a medicine</h3>
 <form id="sf"><label for="sname">Medicine</label><input id="sname" required list="medlist" placeholder="Azithromycin 500"><datalist id="medlist"></datalist>
 <div class="row"><div><label for="sqty">Add quantity</label><input id="sqty" type="number" min="1" max="100000" value="100" required></div><div><label for="sprice">₹ per unit</label><input id="sprice" type="number" min="0" step="0.5" required></div></div>
+<div class="row"><div><label for="sexp">Expiry date of this batch</label><input id="sexp" type="date"></div><div><label for="smin">Alert when stock falls below</label><input id="smin" type="number" min="0" max="100000" placeholder="50"></div></div>
 <button class="btn" type="submit">Save stock</button></form>
 </div></div></div>
 </div>
@@ -724,7 +789,7 @@ const seed={
  stock:{h1:mkStock([400,250,120,0,300,200,40,180,90,12]),h2:mkStock([150,60,0,90,120,0,25,140,200,0]),h3:mkStock([500,300,80,160,220,150,70,0,150,20])},
  labs:[{id:'L1',mob:'9876543210',name:'Ramesh Kumar',hosp:'h3',test:'lipid',by:'d9',date:'2026-12-02',status:'collected'},{id:'L2',mob:'9123456780',name:'Sunita Patel',hosp:'h3',test:'cbc',by:'walk-in',date:'',status:'ordered'}],
  photos:[],
- adm:[],breq:[],
+ adm:[],breq:[],amb:[],pay:[],
  seq:1200,upd:''
 };
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -737,18 +802,19 @@ const nid=p=>p+Date.now().toString(36).slice(-5).toUpperCase()+Math.random().toS
 let cur=S.hosp[0]?.id,user=null;
 
 /* shared database: every hospital and phone sees the same rows */
-const COLS=['hosp','docs','patients','records','transfers','appts','rx','stock','labs','photos','adm','breq'];
+const COLS=['hosp','docs','patients','records','transfers','appts','rx','stock','labs','photos','adm','breq','amb','pay'];
+const TABS=['admin','bed','rep','desk','doc','appt','amb','lab','pharm','blood'];
 let db=null,SERVER=false,staff=null,ptok={},pollT=0,prev='',LIVE=false,READY=false,last={},got=new Set(),loadT=0,rT=0;
 const sid=n=>String(n).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,150)||'x';
 const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v??null);
 function rows(k){
  if(k==='patients')return Object.entries(S.patients).map(([id,p])=>[id,{...p}]);
- if(k==='stock')return Object.entries(S.stock).flatMap(([h,ms])=>Object.entries(ms).map(([n,[q,p]])=>[sid(h+'__'+n),{h,name:n,q,p}]));
+ if(k==='stock')return Object.entries(S.stock).flatMap(([h,ms])=>Object.entries(ms).map(([n,[q,p,exp,min]])=>[sid(h+'__'+n),{h,name:n,q,p,exp:exp||'',min:+min||0}]));
  return S[k].map(o=>{const{id,...b}=o;if(k==='rx')b.meds=o.meds.map(([n,q])=>({n,q}));return[id,b]});
 }
 function fromDocs(k,docs){
  if(k==='patients'){const o={};docs.forEach(d=>o[d.id]={...d.data()});return o}
- if(k==='stock'){const o={};docs.forEach(d=>{const x=d.data();if(x.name&&x.h)(o[x.h]=o[x.h]||{})[x.name]=[+x.q||0,+x.p||0]});return o}
+ if(k==='stock'){const o={};docs.forEach(d=>{const x=d.data();if(x.name&&x.h)(o[x.h]=o[x.h]||{})[x.name]=[+x.q||0,+x.p||0,x.exp||'',+x.min||0]});return o}
  let a=docs.map(d=>({...d.data(),id:d.id}));
  if(k==='rx')a=a.map(r=>({...r,meds:(r.meds||[]).map(m=>[m.n,m.q])}));
  if(k==='appts')a=a.filter(x=>x.mob&&x.slot);
@@ -809,7 +875,7 @@ const myH=()=>staff&&staff.role!=='admin'&&staff.h?staff.h:'';
 const canEdit=id=>SERVER?!!(staff&&(staff.role==='admin'||!staff.h||staff.h===id)):!!(document.getElementById('staffwrap')&&!document.getElementById('staffwrap').hidden);
 let pendEdit='';function openEdit(id){if(SERVER&&!staff){pendEdit=id;$('#slnote').hidden=false;$('#slnote').textContent='Log in with your hospital account to edit '+H(id).name+'. The edit form opens right after login.';$('#staff').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#su').focus({preventScroll:true}),600);return}
  if(!canEdit(id)){toast('You can edit only your own hospital.');return}
- $('#ahosp').value=id;admin();$$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c.id==='tedit'));['admin','bed','rep','desk','doc','lab','pharm','blood'].forEach(t=>$('#t-'+t).hidden=t!=='admin');
+ $('#ahosp').value=id;admin();$$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c.id==='tedit'));TABS.forEach(t=>$('#t-'+t).hidden=t!=='admin');
  $('#staff').scrollIntoView({behavior:'instant'});setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 function gate(){
  const ok=!SERVER||!!staff;$('#staffwrap').hidden=!ok;$('#slogin').hidden=ok;$('#sbar').hidden=!(SERVER&&staff);
@@ -818,10 +884,11 @@ function gate(){
  if(sm){const hh=staff.h&&S.hosp.find(h=>h.id===staff.h);$('#shname').textContent=hh?hh.name:'All HealWeal hospitals'}
  if(sm!==was)scrollTo(0,0);
  $$('.staffonly').forEach(e=>e.hidden=!ok);$$('.staffnote').forEach(e=>e.hidden=ok);
- if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh','#brqh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
+ if(staff&&staff.h&&!gate.done&&S.hosp.some(h=>h.id===staff.h)){gate.done=1;['#ahosp','#bmh','#labh','#phosp','#tin','#rph','#ph','#rh','#lh','#brqh','#aph','#dashh'].forEach(s=>$(s).value=staff.h);cur=staff.h;all()}
  const mh=myH();$('#tadmin').textContent=mh?'My hospital':'Admin';$('#hfpanel').hidden=!!mh;$('#adel').hidden=!!mh;$('#addh').hidden=!!mh;
  ['#ahosp','#ph'].forEach(s=>{$(s).disabled=!!mh;if(mh&&S.hosp.some(h=>h.id===mh))$(s).value=mh});
  $('#lgpanel').hidden=!(SERVER&&staff);if(!$('#lgpanel').hidden){const v=$('#lgh').value;$('#lgh').innerHTML=(mh?'':'<option value="">All hospitals</option>')+S.hosp.filter(h=>!mh||h.id===mh).map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');if(v)$('#lgh').value=v;$('#lgh').disabled=!!mh;changeLog()}
+ $('#bkpanel').hidden=SERVER?!(staff&&staff.role==='admin'):$('#staffwrap').hidden;if(!$('#bkpanel').hidden)bkInfo();dash();
  $('#upanel').hidden=!(SERVER&&staff&&staff.role==='admin');if(!$('#upanel').hidden)users()}
 async function changeLog(){if(!SERVER||!staff)return;const hq=myH()||$('#lgh').value;const j=await srv('GET','/api/staff/log'+(hq?'?h='+encodeURIComponent(hq):'')).catch(()=>({}));
  if(!j.ok){$('#lgl').innerHTML='<li class="muted">Could not load the history.</li>';return}
@@ -907,13 +974,16 @@ function bdocs(){const h=$('#bhosp').value,v=$('#bdoc').value,L=S.docs.filter(d=
 function fillSelects(){
  const ho=S.hosp.map(h=>`<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
  {const v=$('#uh').value;$('#uh').innerHTML='<option value="">All hospitals</option>'+ho;$('#uh').value=v}
- ['#ahosp','#dh','#rh','#tfrom','#tin','#lh','#labh','#phosp','#ph','#bmh','#brqh'].forEach(s=>{const v=$(s).value;$(s).innerHTML=ho;if(v&&S.hosp.some(h=>h.id===v))$(s).value=v});
+ ['#ahosp','#dh','#rh','#tfrom','#tin','#lh','#labh','#phosp','#ph','#bmh','#brqh','#aph'].forEach(s=>{const v=$(s).value;$(s).innerHTML=ho;if(v&&S.hosp.some(h=>h.id===v))$(s).value=v});
  const tv=$('#tto').value;$('#tto').innerHTML=ho;const td=S.hosp[2]||S.hosp[1]||S.hosp[0];$('#tto').value=tv&&S.hosp.some(h=>h.id===tv)?tv:(td?td.id:'');
  {const v=$('#rph').value;$('#rph').innerHTML='<option value="all">All hospitals</option>'+ho;$('#rph').value=v&&(v==='all'||S.hosp.some(h=>h.id===v))?v:'all'}
  const dv=$('#dhosp').value;$('#dhosp').innerHTML='<option value="all">All hospitals</option>'+ho;$('#dhosp').value=dv||'all';
  const docs=S.docs.map(d=>`<option value="${esc(d.id)}">${esc(d.name)} · ${esc(H(d.h).name)}</option>`).join('');
  {const v=$('#ddoc').value;$('#ddoc').innerHTML=docs;if(v)$('#ddoc').value=v}
  {const v=$('#bhosp').value;$('#bhosp').innerHTML=ho;if(v&&S.hosp.some(h=>h.id===v))$('#bhosp').value=v;bdocs()}
+ {const v=$('#abh').value;$('#abh').innerHTML='<option value="">Any HealWeal hospital (nearest will accept)</option>'+ho;$('#abh').value=v||''}
+ {const v=$('#ambh').value;$('#ambh').innerHTML='<option value="">All requests for my hospital and new ones</option><option value="*">Every request</option>';$('#ambh').value=v||''}
+ {const v=$('#dashh').value;$('#dashh').innerHTML='<option value="all">All hospitals</option>'+ho;$('#dashh').value=v&&(v==='all'||S.hosp.some(h=>h.id===v))?v:'all'}
  $('#medlist').innerHTML=[...new Set(Object.values(S.stock).flatMap(o=>Object.keys(o)))].map(m=>`<option value="${esc(m)}">`).join('');
 }
 $('#dis').innerHTML='<option value="all">All illnesses</option>'+DIS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
@@ -1000,21 +1070,194 @@ function openFile(m,title){
  try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}
 }
 $('#dlgclose').addEventListener('click',()=>$('#dlg').close());
+function myAmb(){const L=S.amb.filter(r=>r.mob===user).sort((a,b)=>b.ts.localeCompare(a.ts)).slice(0,3);if(!L.length)return '';
+ return `<h3 style="font-size:16px;margin-top:14px">Ambulance requests</h3><ul class="list">${L.map(r=>{const eta=r.eta?Math.round((new Date(r.eta)-Date.now())/6e4):null;return `<li><b>${esc(AMBT[r.type]||'Emergency')}</b> <span class="tag ${r.status==='new'?'r':r.status==='done'?'g':'b'}">${esc(AMBS[r.status])}</span><br><span class="muted">${new Date(r.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · token ${esc(r.id)}${r.hosp?' · '+esc(H(r.hosp).name):''}${r.veh?' · vehicle '+esc(r.veh):''}${eta!=null&&(r.status==='ok'||r.status==='way')?' · arriving '+(eta>0?'in about '+eta+' min':'now'):''}</span></li>`}).join('')}</ul>`}
+function myBills(){const L=S.adm.filter(a=>a.mob===user&&a.bill&&a.bill.total>a.bill.paid);if(!L.length)return '';
+ return `<h3 style="font-size:16px;margin-top:14px">Bills to pay</h3>${L.map(a=>{const due=a.bill.total-a.bill.paid,pend=S.pay.find(p=>p.adm===a.id&&p.status==='new');return `<div class="ambcard" style="margin-bottom:10px"><b>${esc(H(a.h).name)}</b> · bill ${esc(a.id)}<br>Total ${rupee(a.bill.total)} · paid ${rupee(a.bill.paid)} · <b class="full">due ${rupee(due)}</b>
+ ${upiBox(a)||'<p class="muted">Pay at the hospital counter.</p>'}${pend?`<p class="note ok">We got your UPI reference ${esc(pend.ref)} for ${rupee(pend.amt)}. The hospital will confirm it soon.</p>`:H(a.h).upi?`<form class="upif" data-adm="${esc(a.id)}"><label>After paying, enter the UPI reference / UTR (12 digits)</label><div class="row"><div><input name="ref" required pattern="[A-Za-z0-9]{6,30}" placeholder="412345678901"></div><div><input name="amt" type="number" min="1" max="${due}" value="${due}" aria-label="Amount paid"></div></div><button class="btn" type="submit">I have paid</button></form>`:''}
+ <button class="chip sm" type="button" data-bill="${esc(a.id)}">View bill</button></div>`}).join('')}`}
+document.addEventListener('submit',e=>{const f=e.target.closest('.upif');if(!f)return;e.preventDefault();const a=S.adm.find(x=>x.id===f.dataset.adm);if(!a||!user)return;
+ const ref=f.ref.value.trim().replace(/\s+/g,''),amt=Math.max(1,Math.min(a.bill.total-a.bill.paid,+f.amt.value||0));
+ S.pay.push({id:nid('P'),mob:user,adm:a.id,hosp:a.h,name:a.name,amt,ref,status:'new',ts:new Date().toISOString()});save();record();toast('Thank you. The hospital will confirm your payment.')});
 function record(){
  const box=$('#record');
  if(!user){box.innerHTML='<h3>Your file</h3><p class="muted">After OTP verification your full timeline appears here: every report, diagnosis, medicine and bill from every HealWeal hospital.</p>';return}
  const ap=S.appts.filter(a=>a.mob===user).sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot));
  box.innerHTML=`<h3>Your file <span class="tag g">+91 ${esc(user)}</span></h3>
  <h3 style="font-size:16px;margin-top:12px">Appointments</h3><ul class="list">${ap.map(a=>`<li><b>${esc(D(a.doc).name)}</b> · ${fmtDate(a.date)}, ${esc(a.slot)} <span class="tag">${esc(a.tok||a.id)}</span> ${a.date>=today()?`<button class="chip sm" data-cancel="${esc(a.id)}">Cancel</button>`:''}</li>`).join('')||'<li class="muted">No appointments</li>'}</ul>
- <h3 style="font-size:16px;margin-top:14px">Lab tests</h3><ul class="list">${S.labs.filter(l=>l.mob===user).sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{const i=lstep(l.status);return `<li><b>${esc(LT(l.test).n)}</b> · ${esc(H(l.hosp).name)} <span class="tag ${l.status==='ready'?'g':'b'}">${LSTEP[i][1]}</span><div class="lsteps">${LSTEP.map((_,j)=>`<i class="${j<=i?(i===3?'ok':'on'):''}"></i>`).join('')}</div></li>`}).join('')||'<li class="muted">No lab tests</li>'}</ul>
+ <h3 style="font-size:16px;margin-top:14px">Lab tests</h3><ul class="list">${S.labs.filter(l=>l.mob===user).sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{const i=lstep(l.status);return `<li><b>${esc(LT(l.test).n)}</b> · ${esc(H(l.hosp).name)} <span class="tag ${l.status==='ready'?'g':'b'}">${LSTEP[i][1]}</span><div class="lsteps">${LSTEP.map((_,j)=>`<i class="${j<=i?(i===3?'ok':'on'):''}"></i>`).join('')}</div>${l.status==='ready'?`<button class="chip sm" type="button" data-labpdf="${esc(l.id)}">Download report (PDF)</button>`:''}</li>`}).join('')||'<li class="muted">No lab tests</li>'}</ul>
+ ${myAmb()}${myBills()}
  <h3 style="font-size:16px;margin-top:14px">Health timeline</h3>${patientFile(user)}
  <button class="btn ghost" id="logout">Log out</button>`;
 }
 
+/* ===== advanced features ===== */
+const byMe=()=>staff?staff.name:'Staff';
+const scopeH=()=>myH()||'';
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+const daysTo=d=>d?Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;
+/* --- 3: stock alerts --- */
+function stockAlerts(h){return Object.entries(stockOf(h)).map(([m,[q,p,exp,min]])=>{const mn=+min||50,dd=daysTo(exp);
+  const k=exp&&dd<0?'exp':q<=0?'out':q<mn?'low':exp&&dd<=60?'soon':'';return k?{m,q,mn,exp,dd,k}:null}).filter(Boolean).sort((a,b)=>'exp out low soon'.indexOf(a.k)-'exp out low soon'.indexOf(b.k))}
+function stkBadge(){const hs=scopeH()?[scopeH()]:S.hosp.map(h=>h.id),n=hs.reduce((s,h)=>s+stockAlerts(h).filter(x=>x.k!=='soon').length,0);$('#stkn').textContent=n?'('+n+')':''}
+const SAK={exp:['Expired','r'],out:['Out of stock','r'],low:['Running low','a'],soon:['Expiring soon','a']};
+/* shared printable page (bill, lab report, day close) */
+function docShell(h,title,badge,inner){const U=f=>new URL(f,location.href).href,now=new Date();
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;font:13px/1.5 Arial,Helvetica,sans-serif;color:#1b2440;background:#fff}
+.wm{position:fixed;left:50%;top:52%;width:62%;transform:translate(-50%,-50%);opacity:.06;z-index:0}.pg{position:relative;z-index:1}
+.hd{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:3px solid #1456d6;padding-bottom:12px}.hd h1{margin:0;font-size:22px;color:#0b2a7a}.hd p{margin:2px 0;color:#44506e}.hd img{width:120px}
+.ttl{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px}.ttl h2{margin:0;font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:#1456d6}.st{font-size:11px;padding:3px 10px;border-radius:20px;background:#e8f0ff;color:#1456d6;font-weight:700}
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;border:1px solid #d7deef;border-radius:8px;padding:10px 14px;margin-bottom:14px}.pt div span{color:#6a7593;display:inline-block;min-width:100px}
+table{width:100%;border-collapse:collapse;margin-bottom:10px}th{text-align:left;background:#eef3ff;color:#0b2a7a;padding:8px;font-size:12px}td{padding:8px;border-bottom:1px solid #e3e8f4}.r{text-align:right;white-space:nowrap}
+.hi{color:#b42318;font-weight:700}.lo{color:#b54708;font-weight:700}tr.tot td{font-size:15px;font-weight:700;border-top:2px solid #1b2440}
+.ft{margin-top:28px;display:flex;justify-content:space-between;align-items:flex-end;color:#6a7593;font-size:11px}.sg{border-top:1px solid #9aa4bf;padding-top:4px;width:180px;text-align:center}
+</style></head><body><img class="wm" src="${U('logo-icon.png')}" alt=""><div class="pg">
+<div class="hd"><div><h1>${esc(h.name||'HealWeal')}</h1><p>${esc([h.addr,h.city].filter(Boolean).join(', '))}</p>${h.phone?`<p>Phone: ${esc(h.phone)}</p>`:''}<p style="color:#1456d6">A HealWeal hospital · Heal Better, Live Wealthier</p></div><img src="${U('logo-full.png')}" alt="HealWeal"></div>
+<div class="ttl"><h2>${esc(title)}</h2>${badge?`<span class="st">${esc(badge)}</span>`:''}</div>${inner}
+<div class="ft"><div>Printed ${now.toLocaleDateString('en-IN')} ${now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}<br>Computer-generated by HealWeal.</div><div class="sg">Authorised signature</div></div></div></body></html>`}
+function printDoc(html,name){const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+ f.srcdoc=html;document.body.appendChild(f);
+ f.onload=()=>{const d=f.contentDocument,imgs=[...d.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}));
+  Promise.all(imgs).then(()=>{const t=document.title;document.title=name;try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Printing is not allowed here. Open the website link to download.')}setTimeout(()=>{document.title=t;f.remove()},1500)})};
+ toast('Choose "Save as PDF" to download')}
+/* --- 4: lab report PDF --- */
+function labDoc(l){const t=LT(l.test),h=H(l.hosp),p=S.patients[l.mob]||{},res=l.results||{};
+ const rows=t.f.map(([n,u,a,b])=>{const v=res[n]??'',x=parseFloat(v);const fl=a!=null&&!isNaN(x)?(x>b?'HIGH':x<a?'LOW':''):'';return `<tr><td>${esc(n)}</td><td class="${fl==='HIGH'?'hi':fl==='LOW'?'lo':''}"><b>${esc(v)}</b></td><td>${esc(u||'')}</td><td>${a!=null?a+' – '+b:''}</td><td class="${fl==='HIGH'?'hi':'lo'}">${fl}</td></tr>`}).join('');
+ return docShell(h,'Laboratory report','Report no. '+l.id,`<div class="pt"><div><span>Patient</span><b>${esc(l.name)}</b></div><div><span>Mobile</span>+91 ${esc(l.mob)}</div>
+ ${p.age||p.gender?`<div><span>Age / gender</span>${esc([p.age,p.gender].filter(Boolean).join(' / '))}</div>`:''}<div><span>Referred by</span>${l.by==='walk-in'?'Self (walk-in)':esc(D(l.by).name)}</div>
+ <div><span>Test</span><b>${esc(t.n)}</b></div><div><span>Booked</span>${fmtDate(l.date)}</div><div><span>Reported</span>${fmtDate(l.done||today())}</div><div><span>Status</span>${l.status==='ready'?'Final report':'Not ready yet'}</div></div>
+ <table><tr><th>Test</th><th>Result</th><th>Unit</th><th>Normal range</th><th>Flag</th></tr>${rows}</table>${l.note?`<p><b>Note:</b> ${esc(l.note)}</p>`:''}
+ <p style="color:#6a7593;font-size:11px">Results marked HIGH or LOW are outside the normal range. Please show this report to your doctor.</p>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-labpdf]');if(!b)return;const l=S.labs.find(x=>x.id===b.dataset.labpdf);if(l)printDoc(labDoc(l),'Lab report '+l.id+' - '+l.name)});
+/* --- 10: UPI --- */
+const upiLink=(h,amt,note)=>h.upi?'upi://pay?'+new URLSearchParams({pa:h.upi,pn:(h.name||'Hospital').slice(0,40),am:String(Math.round(amt)),cu:'INR',tn:note.slice(0,40)}).toString():'';
+function upiBox(a){const h=H(a.h),due=a.bill?a.bill.total-a.bill.paid:billOf(a).total;if(!h.upi||due<=0)return '';const l=upiLink(h,due,'Bill '+a.id);
+ return `<div class="upibox">${SERVER?`<img src="/api/qr?d=${encodeURIComponent(l)}" alt="UPI QR code to pay ${esc(rupee(due))}">`:''}<div><b>Pay ${rupee(due)} by UPI</b><br><span class="muted">UPI ID: ${esc(h.upi)}</span><br><a class="btn" href="${esc(l)}" style="margin-top:8px">Pay with a UPI app</a><br><span class="muted" style="font-size:13px">Scan the code with any UPI app (GPay, PhonePe, Paytm, BHIM).</span></div></div>`}
+function upiPanel(){const hq=myH()||$('#rph').value||'all',L=S.pay.filter(p=>hq==='all'||p.hosp===hq).sort((a,b)=>(a.status==='new'?0:1)-(b.status==='new'?0:1)||b.ts.localeCompare(a.ts)).slice(0,30);
+ const n=S.pay.filter(p=>p.status==='new'&&(!myH()||p.hosp===myH())).length;$('#upin').textContent=n?'('+n+')':'';
+ $('#upil').innerHTML=L.map(p=>`<li><b>${esc(p.name)}</b> paid <b>${rupee(p.amt)}</b> <span class="tag ${p.status==='ok'?'g':p.status==='no'?'r':''}">${p.status==='new'?'To check':p.status==='ok'?'Confirmed':'Rejected'}</span><br><span class="muted">UTR ${esc(p.ref)} · bill ${esc(p.adm)} · ${esc(H(p.hosp).name)} · ${new Date(p.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${p.by?' · by '+esc(p.by):''}</span>${p.status==='new'?`<br><button class="chip sm" type="button" data-upok="${esc(p.id)}">Confirm payment</button> <button class="chip sm" type="button" data-upno="${esc(p.id)}">Reject</button>`:''}</li>`).join('')||'<li class="muted">No online payments yet.</li>'}
+$('#upil').addEventListener('click',e=>{const b=e.target.closest('[data-upok],[data-upno]');if(!b)return;const p=S.pay.find(x=>x.id===(b.dataset.upok||b.dataset.upno));if(!p||p.status!=='new')return;
+ if(b.dataset.upok){const a=S.adm.find(x=>x.id===p.adm);if(!a||!a.bill){toast('Bill not found');return}const n=Math.min(p.amt,a.bill.total-a.bill.paid);p.status='ok';p.by=byMe();if(n>0)addPayment(a,n,'UPI (online)',p.ref);else save()}
+ else{if(!confirm('Reject this payment? Do this only if the money did not reach your bank.'))return;p.status='no';p.by=byMe();save()}upiPanel()});
+/* --- 7: day close --- */
+function dayItems(day,hq){const inH=id=>hq==='all'||id===hq,L=[];
+ S.adm.filter(a=>a.bill&&a.out&&a.out.slice(0,10)===day&&inH(a.h)).forEach(a=>{const later=S.records.filter(r=>r.adm===a.id&&/^Payment received/.test(r.title)).reduce((s,r)=>s+(+r.amt||0),0);const v=a.bill.paid0??Math.max(0,a.bill.paid-later);if(v>0)L.push({t:a.out,what:'Discharge bill '+a.id+' · '+a.name,mode:a.bill.mode||'Cash',by:a.bill.by||'Staff',v,h:a.h})});
+ S.records.filter(r=>r.date===day&&inH(r.hosp)).forEach(r=>{
+  if(r.type==='admission'&&/^Payment received/.test(r.title)){const v=+r.amt||+String(r.title).replace(/[^\d]/g,'')||0;if(v)L.push({t:r.ts||day,what:'Payment · '+((S.patients[r.mob]||{}).name||'+91 '+r.mob),mode:r.mode||'Cash',by:r.by||'Staff',v,h:r.hosp})}
+  else if(r.type==='bill'&&(r.cat==='med'||r.cat==='lab')){const v=+r.amount||0;if(v)L.push({t:r.ts||day,what:r.title+' · '+((S.patients[r.mob]||{}).name||'+91 '+r.mob),mode:r.mode||'Counter',by:r.by||'Staff',v,h:r.hosp})}});
+ return L.sort((a,b)=>String(a.t).localeCompare(String(b.t)))}
+function dayClose(){if(!$('#dcd').value)$('#dcd').value=today();const day=$('#dcd').value,hq=myH()||$('#rph').value||'all',L=dayItems(day,hq),tot=L.reduce((s,x)=>s+x.v,0);
+ const by=(k)=>{const o={};L.forEach(x=>o[x[k]]=(o[x[k]]||0)+x.v);return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+ $('#dcsum').innerHTML=`<div><b>${rupee(tot)}</b><span>total taken</span></div>`+by('mode').map(([m,v])=>`<div><b>${rupee(v)}</b><span>${esc(m)}</span></div>`).join('')+`<div><b>${L.length}</b><span>payments</span></div>`;
+ $('#dcstaff').innerHTML=by('by').map(([m,v])=>`<li><b>${esc(m)}</b> <b style="float:right">${rupee(v)}</b></li>`).join('')||'<li class="muted">Nothing taken on this day.</li>';
+ $('#dclist').innerHTML=L.map(x=>`<li>${esc(x.what)} <b style="float:right">${rupee(x.v)}</b><br><span class="muted">${String(x.t).length>10?new Date(x.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' · ':''}${esc(x.mode)} · by ${esc(x.by)}</span></li>`).join('')||'<li class="muted">No payments on this day.</li>';
+ const h=hq!=='all'&&H(hq),c=h&&h.closes&&h.closes[day];$('#dcclose').hidden=!h;
+ $('#dcst').innerHTML=!h?'Choose one hospital above to close its day.':c?`<span class="tag g">Day closed</span> by ${esc(c.by)} at ${new Date(c.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} with ${rupee(c.total)}${c.total!==tot?` · <b class="full">${rupee(tot-c.total)} more taken after closing</b>`:''}`:'Day not closed yet.';
+ $('#dcclose').textContent=c?'Close again with the new total':'Close the day'}
+$('#dcd').addEventListener('change',dayClose);
+$('#dcclose').addEventListener('click',()=>{const hq=myH()||$('#rph').value,h=H(hq);if(!h.id)return;if(!canEdit(h.id)){toast('You can close only your own hospital.');return}const day=$('#dcd').value||today(),tot=dayItems(day,hq).reduce((s,x)=>s+x.v,0);
+ if(!confirm('Close '+fmtDate(day)+' for '+h.name+' with '+rupee(tot)+'?'))return;h.closes={...(h.closes||{}),[day]:{total:tot,by:byMe(),ts:new Date().toISOString()}};save();dayClose();toast('Day closed with '+rupee(tot))});
+$('#dcpdf').addEventListener('click',()=>{const day=$('#dcd').value||today(),hq=myH()||$('#rph').value||'all',L=dayItems(day,hq),tot=L.reduce((s,x)=>s+x.v,0),h=hq==='all'?{name:'HealWeal hospital network'}:H(hq);
+ const by=k=>{const o={};L.forEach(x=>o[x[k]]=(o[x[k]]||0)+x.v);return Object.entries(o)};const c=h.closes&&h.closes[day];
+ printDoc(docShell(h,'Day close report',fmtDate(day),`<div class="pt"><div><span>Date</span><b>${fmtDate(day)}</b></div><div><span>Total taken</span><b>${rupee(tot)}</b></div><div><span>Payments</span>${L.length}</div><div><span>Closed by</span>${c?esc(c.by)+' at '+new Date(c.ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'Not closed yet'}</div></div>
+ <table><tr><th>Payment type</th><th class="r">Amount</th></tr>${by('mode').map(([m,v])=>`<tr><td>${esc(m)}</td><td class="r">${rupee(v)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="r">${rupee(tot)}</td></tr></table>
+ <table><tr><th>Staff member</th><th class="r">Amount</th></tr>${by('by').map(([m,v])=>`<tr><td>${esc(m)}</td><td class="r">${rupee(v)}</td></tr>`).join('')}</table>
+ <table><tr><th>#</th><th>Payment</th><th>Type</th><th>By</th><th class="r">Amount</th></tr>${L.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.what)}</td><td>${esc(x.mode)}</td><td>${esc(x.by)}</td><td class="r">${rupee(x.v)}</td></tr>`).join('')}</table>`),'Day close '+day)});
+/* --- 9: appointments and reminders --- */
+let apd=1;const dayOff=n=>{const d=new Date(Date.now()+n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const remText=a=>{const d=D(a.doc),h=H(d.h);return `Namaste ${a.name}, this is a reminder from ${h.name}: your appointment with ${d.name} is on ${fmtDate(a.date)} at ${a.slot}${a.tok?', token '+a.tok:''}. Please come 15 minutes early. ${h.phone?'Call '+h.phone+' to change it.':''}`};
+function apptList(){const hq=myH()||$('#aph').value,day=dayOff(apd);return S.appts.filter(a=>a.date===day&&D(a.doc).h===hq).sort((a,b)=>a.slot.localeCompare(b.slot))}
+function apptBadge(){const day=dayOff(1),n=S.appts.filter(a=>a.date===day&&!a.rem&&(!myH()||D(a.doc).h===myH())).length;$('#apn').textContent=n?'('+n+')':''}
+function apptPanel(){const L=apptList(),done=L.filter(a=>a.rem).length;apptBadge();
+ $('#apsum').innerHTML=`<div><b>${L.length}</b><span>appointments ${apd?'tomorrow':'today'}</span></div><div><b>${done}</b><span>reminded</span></div><div><b>${L.length-done}</b><span>not reminded yet</span></div>`;
+ $('#apl').innerHTML=L.map(a=>`<li><b>${esc(a.slot)}</b> · <b>${esc(a.name)}</b> <span class="tag">${esc(a.tok||a.id)}</span> ${a.rem?`<span class="tag g">Reminded</span>`:'<span class="tag r">Not reminded</span>'}<br><span class="muted">${esc(D(a.doc).name)} · +91 ${esc(a.mob)}${a.rem?' · reminded '+new Date(a.rem).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(a.remBy?' by '+esc(a.remBy):''):''}</span><br>
+ <a class="chip sm" href="https://wa.me/91${esc(a.mob)}?text=${encodeURIComponent(remText(a))}" target="_blank" rel="noopener" data-wa="${esc(a.id)}">WhatsApp reminder</a> <button class="chip sm" type="button" data-sms="${esc(a.id)}">Send SMS</button> <a class="chip sm" href="tel:+91${esc(a.mob)}">Call</a></li>`).join('')||'<li class="muted">No appointments on this day.</li>'}
+async function smsRemind(ids){if(!ids.length){toast('Everyone is already reminded.');return}
+ if(!SERVER){ids.forEach(id=>{const a=S.appts.find(x=>x.id===id);if(a){a.rem=new Date().toISOString();a.remBy=byMe()}});save();apptPanel();toast('Demo mode: marked as reminded');return}
+ const j=await srv('POST','/api/staff/remind',{ids}).catch(()=>({}));if(!j.ok){toast(j.error||'Could not send.');return}
+ const ok=j.results.filter(r=>r.ok).length,bad=j.results.find(r=>!r.ok);prev='';poll();toast(ok?ok+' reminder(s) sent ('+j.results.find(r=>r.ok).how+')':(bad?bad.error:'Not sent'))}
+$('#apl').addEventListener('click',e=>{const w=e.target.closest('[data-wa]');if(w){const a=S.appts.find(x=>x.id===w.dataset.wa);if(a){a.rem=new Date().toISOString();a.remBy=byMe()+' (WhatsApp)';save();setTimeout(apptPanel,300)}return}
+ const s2=e.target.closest('[data-sms]');if(s2)smsRemind([s2.dataset.sms])});
+$('#apall').addEventListener('click',()=>smsRemind(apptList().filter(a=>!a.rem).map(a=>a.id)));
+$('#apday').addEventListener('click',e=>{const b=e.target.closest('[data-apd]');if(!b)return;apd=+b.dataset.apd;$$('#apday .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));apptPanel()});
+$('#aph').addEventListener('change',apptPanel);
+/* --- 12: ambulance --- */
+const AMBT={accident:'Accident or injury',heart:'Chest pain / heart',breathing:'Breathing problem',pregnancy:'Pregnancy / delivery',stroke:'Stroke, fainting or fits',other:'Other emergency'};
+const AMBS={new:'New: waiting for a hospital',ok:'Accepted',way:'Ambulance on the way',done:'Completed',no:'Cancelled'};
+const ambMap=r=>r.lat!=null?`https://www.google.com/maps?q=${r.lat},${r.lng}`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([r.addr,r.land].filter(Boolean).join(', '));
+let abGeo=null;
+$('#abgeo').addEventListener('click',()=>{if(!navigator.geolocation){$('#abgeot').textContent='Location is not available on this device.';return}$('#abgeot').textContent='Finding you…';
+ navigator.geolocation.getCurrentPosition(p=>{abGeo={lat:p.coords.latitude,lng:p.coords.longitude};$('#abgeot').textContent='Location added ✓'},()=>{$('#abgeot').textContent='Could not get your location. Type the address.'},{enableHighAccuracy:true,timeout:10000})});
+$('#abf').addEventListener('submit',async e=>{e.preventDefault();$('#abmsg').innerHTML='';const m=$('#abm').value.trim(),name=$('#abn').value.trim(),addr=$('#aba').value.trim();
+ if(!addr&&!abGeo){$('#abmsg').innerHTML='<div class="note">Type the pickup address or tap "Use my current location".</div>';return}
+ if(!(await needOtp(m,'send your ambulance request','booking'))){$('#abmsg').innerHTML='<div class="note">The request needs mobile verification. For a quick response call 108.</div>';return}
+ if(!S.patients[m])S.patients[m]={name,age:'',gender:'',blood:'',allergies:''};
+ const r={id:nid('A'),mob:m,name,addr,land:$('#abl').value.trim(),type:$('#abt').value,hosp:$('#abh').value,people:Math.max(1,Math.min(9,+$('#abp').value||1)),status:'new',ts:new Date().toISOString(),...(abGeo?{lat:Math.round(abGeo.lat*1e5)/1e5,lng:Math.round(abGeo.lng*1e5)/1e5}:{})};
+ S.amb.push(r);save();$('#abf').reset();abGeo=null;$('#abgeot').textContent='';
+ $('#abmsg').innerHTML=`<div class="note ok">Ambulance request <b>${esc(r.id)}</b> sent${r.hosp?' to <b>'+esc(H(r.hosp).name)+'</b>':' to all HealWeal hospitals'}. Keep your phone free: the hospital will call +91 ${esc(m)}. You can follow it in "My records". If it gets worse, call <a href="tel:108">108</a>.</div>`;ambPanel();toast('Ambulance request sent')});
+function ambPublic(){$('#ambcall').innerHTML='<h3 style="font-size:16px">Call a hospital directly</h3><ul class="list">'+S.hosp.filter(h=>telOf(h)).map(h=>`<li><b>${esc(h.name)}</b><br><a href="tel:${esc(telOf(h))}">${esc(h.phone)}</a> · <a href="${esc(mapUrl(h))}" target="_blank" rel="noopener">Directions</a></li>`).join('')+'</ul>'}
+function ambPanel(){ambPublic();const mh=myH(),f=$('#ambh').value;
+ const n=S.amb.filter(r=>r.status==='new'&&(!r.hosp||!mh||r.hosp===mh)).length;$('#ambn').textContent=n?'('+n+')':'';
+ const L=S.amb.filter(r=>f==='*'&&!mh||(r.status==='new'&&(!r.hosp||!mh||r.hosp===mh))||(mh?r.hosp===mh:true)).sort((a,b)=>(a.status==='new'?0:a.status==='ok'||a.status==='way'?1:2)-(b.status==='new'?0:b.status==='ok'||b.status==='way'?1:2)||b.ts.localeCompare(a.ts)).slice(0,40);
+ $('#ambl').innerHTML=L.map(r=>{const mins=Math.round((Date.now()-new Date(r.ts))/6e4),eta=r.eta?Math.round((new Date(r.eta)-Date.now())/6e4):null;
+  return `<div class="ambcard ${r.status==='new'?'new':''}"><b>${esc(AMBT[r.type]||'Emergency')}</b> · <b>${esc(r.name)}</b>${r.people>1?' · '+r.people+' patients':''} <span class="tag ${r.status==='new'?'r':r.status==='done'?'g':r.status==='no'?'':'b'}">${esc(AMBS[r.status]||r.status)}</span><br>
+  <span class="muted">${esc([r.addr,r.land].filter(Boolean).join(' · ')||'Location shared on map')} · ${mins<60?mins+' min ago':new Date(r.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · token ${esc(r.id)}${r.hosp?' · '+esc(H(r.hosp).name):' · any hospital'}</span>
+  ${r.veh||r.eta?`<br><span>${r.veh?'Vehicle <b>'+esc(r.veh)+'</b>':''}${r.eta&&(r.status==='ok'||r.status==='way')?' · arriving '+(eta>0?'in about '+eta+' min':'now'):''}${r.by?' · '+esc(r.by):''}</span>`:''}
+  <div class="act"><a class="chip sm" href="tel:+91${esc(r.mob)}">Call patient</a><a class="chip sm" href="${esc(ambMap(r))}" target="_blank" rel="noopener">Open map</a>
+  ${r.status==='new'?`<select data-ambeta="${esc(r.id)}" aria-label="Time to arrive"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option></select><input data-ambveh="${esc(r.id)}" placeholder="Vehicle no." maxlength="15" aria-label="Vehicle number" style="max-width:130px"><button class="chip sm" type="button" data-amb="ok" data-id="${esc(r.id)}">Accept</button>`:''}
+  ${r.status==='ok'?`<button class="chip sm" type="button" data-amb="way" data-id="${esc(r.id)}">Ambulance left</button>`:''}${r.status==='ok'||r.status==='way'?`<button class="chip sm" type="button" data-amb="done" data-id="${esc(r.id)}">Patient picked up / done</button>`:''}${r.status==='new'||r.status==='ok'?`<button class="chip sm" type="button" data-amb="no" data-id="${esc(r.id)}">Cancel</button>`:''}</div></div>`}).join('')||'<p class="muted">No ambulance requests.</p>'}
+$('#ambh').addEventListener('change',ambPanel);
+$('#ambl').addEventListener('click',e=>{const b=e.target.closest('[data-amb]');if(!b)return;const r=S.amb.find(x=>x.id===b.dataset.id);if(!r)return;const st=b.dataset.amb;
+ if(st==='ok'){const hq=myH()||r.hosp||(S.hosp[0]||{}).id;if(!hq)return;const m=+($(`[data-ambeta="${r.id}"]`)||{}).value||15;r.hosp=hq;r.eta=new Date(Date.now()+m*6e4).toISOString();r.veh=(($(`[data-ambveh="${r.id}"]`)||{}).value||'').trim().slice(0,15);r.by=byMe()}
+ if(st==='no'&&!confirm('Cancel this ambulance request?'))return;r.status=st;r.upd=new Date().toISOString();save();ambPanel();toast({ok:'Accepted. Call the patient now.',way:'Marked: ambulance on the way',done:'Marked as completed',no:'Request cancelled'}[st])});
+/* --- 14: dashboard --- */
+const CC=['#1456d6','#19b5f5','#16a34a','#f5a524','#8b5cf6','#e5484d'];
+function barSvg(D2){const W=320,H2=170,mx=Math.max(1,...D2.map(d=>d[1])),bw=W/D2.length;
+ return `<svg viewBox="0 0 ${W} ${H2+34}" role="img" aria-label="Bar chart">${[0,.5,1].map(f=>`<line x1="0" x2="${W}" y1="${10+H2*(1-f)}" y2="${10+H2*(1-f)}" stroke="currentColor" stroke-opacity=".12"/>`).join('')}
+ ${D2.map(([l,v],i)=>{const h=v/mx*(H2-14),x=i*bw+bw*.18,w=bw*.64;return `<rect x="${x}" y="${10+H2-h}" width="${w}" height="${h}" rx="5" fill="${i===D2.length-1?'#1456d6':'#7fa6f0'}"/><text x="${x+w/2}" y="${H2+26}" text-anchor="middle">${esc(l)}</text>${v?`<text x="${x+w/2}" y="${4+H2-h}" text-anchor="middle">${v>=1e5?(v/1e5).toFixed(1)+'L':v>=1e3?Math.round(v/1e3)+'k':v}</text>`:''}`}).join('')}</svg>`}
+function lineSvg(labels,series){const W=320,H2=150,n=labels.length,mx=Math.max(1,...series.flatMap(s=>s.v)),X=i=>8+i*(W-16)/(n-1),Y=v=>10+H2-v/mx*(H2-10);
+ return `<svg viewBox="0 0 ${W} ${H2+30}" role="img" aria-label="Line chart">${[0,.5,1].map(f=>`<line x1="0" x2="${W}" y1="${10+H2*(1-f)}" y2="${10+H2*(1-f)}" stroke="currentColor" stroke-opacity=".12"/>`).join('')}
+ ${series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" points="${s.v.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>${s.v.map((v,i)=>v?`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${s.c}"/>`:'').join('')}`).join('')}
+ ${labels.map((l,i)=>i%3===0||i===n-1?`<text x="${X(i)}" y="${H2+26}" text-anchor="middle">${esc(l)}</text>`:'').join('')}</svg><div class="lg">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}: ${s.v.reduce((a,b)=>a+b,0)}</span>`).join('')}</div>`}
+function donutSvg(P){const tot=P.reduce((s,p)=>s+p[1],0);if(!tot)return '<p class="muted">No income this month yet.</p>';let a=0;const R=60,C=2*Math.PI*R;
+ return `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 160 160" style="max-width:150px" role="img" aria-label="Income mix">${P.map(([n,v],i)=>{const l=v/tot*C,s=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="${CC[i%CC.length]}" stroke-width="22" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-a}" transform="rotate(-90 80 80)"/>`;a+=l;return s}).join('')}<text x="80" y="76" text-anchor="middle" style="font-size:12px">Total</text><text x="80" y="94" text-anchor="middle" style="font-size:14px;font-weight:700;fill:currentColor">${rupee(tot)}</text></svg>
+ <div class="lg" style="display:grid;gap:4px">${P.filter(p=>p[1]).map(([n,v],i)=>`<span><i style="background:${CC[P.findIndex(x=>x[0]===n)%CC.length]}"></i>${esc(n)}: <b>${rupee(v)}</b> (${Math.round(v/tot*100)}%)</span>`).join('')}</div></div>`}
+function dash(){if($('#t-admin').hidden||$('#staffwrap').hidden)return;const hq=myH()||$('#dashh').value||'all',inH=id=>hq==='all'||id===hq,HS=S.hosp.filter(h=>inH(h.id));
+ const B=S.records.filter(r=>r.type==='bill'&&inH(r.hosp)),mk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),now=new Date(),thisM=mk(now),lastM=mk(new Date(now.getFullYear(),now.getMonth()-1,1));
+ const sumM=m=>B.filter(r=>String(r.date).slice(0,7)===m).reduce((s,r)=>s+(+r.amount||0),0),rev=sumM(thisM),revL=sumM(lastM),pct=revL?Math.round((rev-revL)/revL*100):null;
+ let bt=0,bo=0;HS.forEach(h=>Object.values(h.beds).forEach(([t,o])=>{bt+=t;bo+=o}));const occ=bt?Math.round(bo/bt*100):0;
+ const tday=dayItems(today(),hq).reduce((s,x)=>s+x.v,0),inNow=S.adm.filter(a=>a.status==='in'&&inH(a.h)).length,apT=S.appts.filter(a=>a.date===today()&&inH(D(a.doc).h)).length;
+ const labP=S.labs.filter(l=>l.status!=='ready'&&inH(l.hosp)).length,due=S.adm.filter(a=>a.bill&&inH(a.h)).reduce((s,a)=>s+Math.max(0,a.bill.total-a.bill.paid),0);
+ const stA=HS.reduce((s,h)=>s+stockAlerts(h.id).filter(x=>x.k!=='soon').length,0),ambN=S.amb.filter(r=>r.status==='new'&&(!r.hosp||inH(r.hosp))).length;
+ $('#kpis').innerHTML=[[`Today's collection`,rupee(tday),'cash, UPI, card and counter','#16a34a'],['Revenue this month',rupee(rev),pct==null?'no data for last month':`<span class="${pct>=0?'up':'dn'}">${pct>=0?'▲':'▼'} ${Math.abs(pct)}%</span> vs last month`,'#1456d6'],
+  ['Bed occupancy',occ+'%',`${bo} of ${bt} beds in use`,occ>=85?'#e5484d':'#19b5f5'],['Admitted now',inNow,'patients in a bed','#8b5cf6'],['OPD today',apT,'appointments booked','#14b8a6'],
+  ['Pending lab tests',labP,'not reported yet','#f5a524'],['Bills unpaid',rupee(due),'after discharge','#e5484d'],['Alerts',stA+ambN,`${stA} stock · ${ambN} ambulance`,stA+ambN?'#e5484d':'#16a34a']]
+  .map(([t,v,sub,c])=>`<div class="kpi" style="--kc:${c}"><small>${t}</small><b>${v}</b><span>${sub}</span></div>`).join('');
+ const M=[...Array(6)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return [d.toLocaleDateString('en-IN',{month:'short'}),sumM(mk(d))]});$('#ch-rev').innerHTML=barSvg(M);
+ const days=[...Array(14)].map((_,i)=>dayOff(i-13));const A=S.adm.filter(a=>inH(a.h));
+ $('#ch-adm').innerHTML=lineSvg(days.map(d=>+d.slice(8)+' '+new Date(d+'T00:00').toLocaleDateString('en-IN',{month:'short'})),[{n:'Admitted',c:'#1456d6',v:days.map(d=>A.filter(a=>a.in.slice(0,10)===d).length)},{n:'Discharged',c:'#16a34a',v:days.map(d=>A.filter(a=>a.out&&a.out.slice(0,10)===d).length)}]);
+ $('#ch-mix').innerHTML=donutSvg(CATS.map(([k,n])=>[n,B.filter(r=>String(r.date).slice(0,7)===thisM&&catOf(r)===k).reduce((s,r)=>s+(+r.amount||0),0)]));
+ $('#ch-bed').innerHTML=WARDS.map(([k,n])=>{let t=0,o=0;HS.forEach(h=>{t+=h.beds[k][0];o+=h.beds[k][1]});const p=t?Math.round(o/t*100):0;return `<div class="wbar"><span>${esc(n)}</span><div class="meter"><i class="${p>=85?'hi':''}" style="width:${p}%"></i></div><b>${p}% · ${t-o} free</b></div>`}).join('');
+ const al=[];HS.forEach(h=>stockAlerts(h.id).slice(0,4).forEach(x=>al.push([SAK[x.k][1],`${esc(x.m)}: ${SAK[x.k][0].toLowerCase()}${x.k==='low'||x.k==='out'?' ('+x.q+' left)':x.exp?' ('+fmtDate(x.exp)+')':''} · ${esc(h.name)}`])));
+ S.amb.filter(r=>r.status==='new'&&(!r.hosp||inH(r.hosp))).forEach(r=>al.unshift(['r',`Ambulance needed: ${esc(r.name)} · ${esc(AMBT[r.type])}`]));
+ S.breq.filter(r=>r.status==='new'&&inH(r.hosp)).forEach(r=>al.push(['a',`Blood ${esc(r.group)} × ${r.units} for ${esc(r.name)}`]));
+ S.pay.filter(p=>p.status==='new'&&inH(p.hosp)).forEach(p=>al.push(['',`UPI payment ${rupee(p.amt)} from ${esc(p.name)} to check`]));
+ HS.forEach(h=>{let t=0,o=0;Object.values(h.beds).forEach(([a,b])=>{t+=a;o+=b});if(t&&o/t>=.9)al.push(['r',`${esc(h.name)} is ${Math.round(o/t*100)}% full`])});
+ $('#ch-alert').innerHTML=al.slice(0,9).map(([c,t])=>`<li class="${c}"><i></i><span>${t}</span></li>`).join('')||'<li><i></i><span>All good. Nothing needs attention right now.</span></li>';
+ const dc={};S.appts.filter(a=>String(a.date).slice(0,7)===thisM&&inH(D(a.doc).h)).forEach(a=>dc[a.doc]=(dc[a.doc]||0)+1);const top=Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,5),tm=Math.max(1,...top.map(x=>x[1]));
+ $('#ch-doc').innerHTML=top.map(([d,n])=>`<div class="wbar"><span>${esc(D(d).name.replace(/^Dr\.?\s*/,'Dr. '))}</span><div class="meter"><i style="width:${n/tm*100}%"></i></div><b>${n}</b></div>`).join('')||'<p class="muted">No appointments this month yet.</p>'}
+$('#dashh').addEventListener('change',dash);
+/* --- 16: backup --- */
+async function bkInfo(){if(!SERVER||!staff||staff.role!=='admin'){$('#bkl').innerHTML='';return}const j=await srv('GET','/api/staff/backup/info').catch(()=>({}));
+ $('#bkl').innerHTML=j.ok?(j.files.length?'<li class="muted">Automatic daily copies on the server:</li>'+j.files.map(f=>`<li>${esc(f)}</li>`).join(''):'<li class="muted">The first automatic copy is made when the server starts.</li>'):''}
+$('#bkdl').addEventListener('click',async()=>{if(!SERVER){dl(new Blob([JSON.stringify({app:'HealWeal',exportedAt:new Date().toISOString(),data:S},null,1)],{type:'application/json'}),'healweal-backup-'+today()+'.json');return}
+ try{const r=await fetch('/api/staff/backup',{headers:{authorization:'Bearer '+staff.token}});if(!r.ok){toast('Only an admin can download a backup.');return}dl(await r.blob(),'healweal-backup-'+today()+'.json');toast('Backup downloaded')}catch(e){toast('Could not download the backup.')}});
+
 /* staff panels */
 function admin(){
  const h=H($('#ahosp').value);
- const fv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||''};fv('#aname',h.name);fv('#aaddr',h.addr);fv('#acity',h.city);fv('#aphone',h.phone);fv('#afloors',(h.floors||[]).map(d=>d[0]+(d[1]?' - '+d[1]:'')).join('\n'));fv('#adepts',(h.depts||[]).map(d=>d[0]+(d[1]?' - '+d[1]:'')).join('\n'));fv('#aprices',(h.prices||[]).map(d=>d[0]+' - '+d[1]).join('\n'));
+ const fv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||''};fv('#aname',h.name);fv('#aaddr',h.addr);fv('#acity',h.city);fv('#aphone',h.phone);fv('#aupi',h.upi);fv('#afloors',(h.floors||[]).map(d=>d[0]+(d[1]?' - '+d[1]:'')).join('\n'));fv('#adepts',(h.depts||[]).map(d=>d[0]+(d[1]?' - '+d[1]:'')).join('\n'));fv('#aprices',(h.prices||[]).map(d=>d[0]+' - '+d[1]).join('\n'));
  $('#abeds').innerHTML=WARDS.map(([k,n])=>{const[t,o]=h.beds[k];return `<tr><td>${n}</td><td><input type="number" min="0" max="200" id="t-${k}" value="${t}" aria-label="${n} total"></td><td class="n">${o}</td><td><input type="number" min="0" id="r-${k}" value="${RT(h,k)}" aria-label="${n} charge per day"></td><td class="n">${t-o}</td></tr>`}).join('');
  $$('#afac input').forEach(i=>i.checked=(h.fac||[]).includes(i.value));
  if(!$('#ablood').contains(document.activeElement))$('#ablood').innerHTML=BG.map((g,j)=>`<label>${g}<input type="number" min="0" max="999" id="bl${j}" value="${+(h.blood||{})[g]||0}" aria-label="${g} units"></label>`).join('');
@@ -1030,7 +1273,11 @@ function pharm(){
  $('#pq').innerHTML=S.rx.filter(r=>(D(r.doc).h||'')===ph).reverse().map(r=>{
   const rows=r.meds.map(([m,q])=>{const s=st[m];const ok=s&&s[0]>=q;const alt=ok||r.done?[]:S.hosp.filter(x=>x.id!==ph&&(stockOf(x.id)[m]||[0])[0]>=q).map(x=>x.name);return `<div>${esc(m)} × ${q} ${r.done?'':`<span class="tag ${ok?'g':'r'}">${ok?'In stock':'Out of stock'}</span>`}${alt.length?`<br><span class="muted">Available at ${alt.map(esc).join(', ')}</span>`:''}</div>`}).join('');
   return `<li><b>${esc(r.name)}</b> <span class="tag">${esc(r.id)}</span><br><span class="muted">${esc(D(r.doc).name)} · ${esc(r.mob)}</span>${rows}${r.done?'<span class="tag g">Billed, medicines given</span>':`<button class="btn" data-fill="${esc(r.id)}" style="margin-top:8px">Prepare medicines and bill</button>`}</li>`}).join('')||'<li class="muted">No prescriptions</li>';
- $('#stock').innerHTML=Object.entries(st).sort((a,b)=>a[0].localeCompare(b[0])).map(([m,[q,p]])=>`<tr><td>${esc(m)}${q>0&&q<50?' <span class="tag r">Low</span>':''}</td><td class="n ${q?'':'full'}">${q}</td><td class="n">₹${esc(p)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No medicines yet. Add stock below.</td></tr>';
+ $('#stock').innerHTML=Object.entries(st).sort((a,b)=>a[0].localeCompare(b[0])).map(([m,[q,p,exp,min]])=>{const mn=+min||50,dd=daysTo(exp),pc=Math.min(100,q/(mn*3)*100);
+  return `<tr><td>${esc(m)}${q<=0?' <span class="tag r">Out</span>':q<mn?' <span class="tag r">Low</span>':''}<div class="sbar"><i class="${q<=0?'no':q<mn?'lo':''}" style="width:${pc}%"></i></div></td><td class="n ${q?'':'full'}">${q}<br><span class="muted" style="font-size:11px">min ${mn}</span></td><td class="n">₹${esc(p)}</td><td>${exp?`<span class="tag ${dd<0?'r':dd<=60?'':'g'}">${dd<0?'Expired':fmtDate(exp)}</span>`:'<span class="muted">—</span>'}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">No medicines yet. Add stock below.</td></tr>';
+ const al=stockAlerts(ph),cnt=k=>al.filter(x=>x.k===k).length;stkBadge();
+ $('#salert').innerHTML=`<div class="${cnt('out')?'r':''}"><b>${cnt('out')}</b><span>out of stock</span></div><div class="${cnt('low')?'a':''}"><b>${cnt('low')}</b><span>running low</span></div><div class="${cnt('soon')?'a':''}"><b>${cnt('soon')}</b><span>expire in 60 days</span></div><div class="${cnt('exp')?'r':''}"><b>${cnt('exp')}</b><span>expired: remove</span></div>`;
+ $('#slist').innerHTML=al.map(x=>`<li class="${SAK[x.k][1]}"><i></i><span><b>${esc(x.m)}</b>: ${SAK[x.k][0]}${x.k==='low'||x.k==='out'?` · ${x.q} left, alert below ${x.mn}`:''}${x.exp?` · expiry ${fmtDate(x.exp)}${x.dd>=0?' ('+x.dd+' days)':''}`:''} <button class="chip sm" type="button" data-reorder="${esc(x.m)}" data-rq="${Math.max(x.mn*3-x.q,x.mn)}">${x.k==='exp'?'Add fresh stock':'Restock'}</button></span></li>`).join('')||'<li><i></i><span>All medicines are in stock and in date.</span></li>';
 }
 function finder(){
  const q=$('#mq').value.trim().toLowerCase();
@@ -1047,7 +1294,7 @@ function labPanel(){
  $('#lq').innerHTML=L.sort((a,b)=>lstep(a.status)-lstep(b.status)||b.date.localeCompare(a.date)).map(l=>{const i=lstep(l.status),t=LT(l.test);
   return `<li><b>${esc(l.name)}</b> <span class="tag">${esc(l.id)}</span> <span class="tag ${l.status==='ready'?'g':'b'}">${LSTEP[i][1]}</span><br><span class="muted">${esc(t.n)} · ${fmtDate(l.date)} · ${l.by==='walk-in'?'Walk-in':esc(D(l.by).name)} · +91 ${esc(l.mob)}</span>
   <div class="lsteps">${LSTEP.map((_,j)=>`<i class="${j<=i?(i===3?'ok':'on'):''}"></i>`).join('')}</div>
-  ${nxt[l.status]?`<button class="chip sm" data-lnext="${esc(l.id)}">${nxt[l.status][1]}</button> `:''}${l.status==='processing'?`<button class="chip sm" data-lres="${esc(l.id)}">Enter results</button> `:''}<button class="chip sm" data-file="${esc(l.mob)}">Open file</button></li>`}).join('')||'<li class="muted">No tests in this lab.</li>';
+  ${nxt[l.status]?`<button class="chip sm" data-lnext="${esc(l.id)}">${nxt[l.status][1]}</button> `:''}${l.status==='processing'?`<button class="chip sm" data-lres="${esc(l.id)}">Enter results</button> `:''}<button class="chip sm" data-file="${esc(l.mob)}">Open file</button>${l.status==='ready'?` <button class="chip sm" type="button" data-labpdf="${esc(l.id)}">Report PDF</button>`:''}</li>`}).join('')||'<li class="muted">No tests in this lab.</li>';
 }
 function resForm(id){const l=S.labs.find(x=>x.id===id);if(!l)return;const t=LT(l.test);
  $('#lres').innerHTML=`<h3>Results: ${esc(t.n)}</h3><p class="muted" style="margin-top:0">${esc(l.name)} · +91 ${esc(l.mob)} · ${esc(H(l.hosp).name)}</p><form id="lrf" data-id="${esc(l.id)}">${t.f.map(([n,u,a,b],i)=>`<label for="lv${i}">${esc(n)}${u?' ('+esc(u)+')':''}${a!=null?` <span class="muted">normal ${a}–${b}</span>`:''}</label><input id="lv${i}" ${a!=null?'inputmode="decimal"':''} required>`).join('')}<label for="lnote">Note for doctor</label><textarea id="lnote" placeholder="Optional"></textarea><button class="btn" type="submit">Publish report and bill ₹${t.p}</button></form>`;
@@ -1098,7 +1345,7 @@ function billHtml(a){const h=H(a.h),b=a.bill||billOf(a);const ex=a.bill?(a.bill.
  <p>Bill no. <b>${esc(a.id)}</b><br>Patient: <b>${esc(a.name)}</b> · +91 ${esc(a.mob)}<br>${esc(WN(a.ward))}, bed ${a.bed} · ${fmtDate(a.in.slice(0,10))} to ${fmtDate((a.out||new Date().toISOString()).slice(0,10))}</p>
  <table class="bill"><tr><td>Room (${b.days} × ${rupee(a.rate)})</td><td>${rupee(b.room)}</td></tr>${ex.map(([t,v])=>`<tr><td>${esc(t)}</td><td>${rupee(v||0)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${rupee(b.total)}</td></tr>
  ${a.bill?`<tr><td>Paid (${esc(a.bill.mode)})</td><td>${rupee(a.bill.paid)}</td></tr><tr><td><b>Balance due</b></td><td><b>${rupee(a.bill.total-a.bill.paid)}</b></td></tr>`:''}</table>
- <p class="noprint"><button class="btn" type="button" data-billpdf="${esc(a.id)}">Download bill (PDF)</button> <button class="btn ghost" type="button" data-billpdf="${esc(a.id)}">Print</button></p>`}
+ ${upiBox(a)}<p class="noprint"><button class="btn" type="button" data-billpdf="${esc(a.id)}">Download bill (PDF)</button> <button class="btn ghost" type="button" data-billpdf="${esc(a.id)}">Print</button></p>`}
 function billDoc(a){const h=H(a.h),b=a.bill||billOf(a),p=S.patients[a.mob]||{};const ex=a.bill?(a.bill.items||[]):billOf(a).ex.map(r=>[r.title,r.amount]);
  const U=f=>new URL(f,location.href).href,now=new Date(),D=d=>fmtDate(d.slice(0,10));
  const rows=[[`Room charges: ${WN(a.ward)} (${b.days} day${b.days==1?'':'s'} × ${rupee(a.rate)})`,b.room]].concat(ex.map(([t,v])=>[t,+v||0]));
@@ -1138,7 +1385,7 @@ let rbf='all';
 let billOpen=null;function refreshBill(){if(!billOpen||!$('#dlg').open||$('#dlgt').textContent!=='Hospital bill')return;const a=S.adm.find(x=>x.id===billOpen);if(a)$('#dlgb').innerHTML=billHtml(a)}
 function openBill(a){billOpen=a.id;$('#dlgt').textContent='Hospital bill';$('#dlgb').innerHTML=billHtml(a);try{$('#dlg').showModal()}catch(e){$('#dlg').setAttribute('open','')}}
 function reports(){
- const hq=$('#rph').value||'all',f=$('#rfrom').value||'0000',t=$('#rto').value||'9999';
+ const hq=myH()||$('#rph').value||'all',f=$('#rfrom').value||'0000',t=$('#rto').value||'9999';
  const inH=id=>hq==='all'||id===hq,inD=d=>d>=f&&d<=t;
  const B=S.records.filter(r=>r.type==='bill'&&inH(r.hosp)&&inD(r.date));
  const D2=S.adm.filter(a=>inH(a.h)&&a.bill&&inD((a.out||'').slice(0,10)));
@@ -1151,6 +1398,7 @@ function reports(){
  $('#rhosp').innerHTML=S.hosp.filter(h=>inH(h.id)).map(h=>{const hb=B.filter(r=>r.hosp===h.id).reduce((s,r)=>s+(+r.amount||0),0),hd=D2.filter(a=>a.h===h.id);return `<tr><td>${esc(h.name)}</td><td class="n">${A.filter(a=>a.h===h.id).length}</td><td class="n">${rupee(hb)}</td><td class="n">${rupee(hd.reduce((s,a)=>s+(+a.bill.paid||0),0))}</td><td class="n">${rupee(hd.reduce((s,a)=>s+Math.max(0,a.bill.total-a.bill.paid),0))}</td></tr>`}).join('');
  const per={};B.forEach(r=>{const x=per[r.mob]||(per[r.mob]={n:0,v:0});x.n++;x.v+=+r.amount||0});
  $('#rtop').innerHTML=Object.entries(per).sort((a,b)=>b[1].v-a[1].v).slice(0,10).map(([m,x])=>`<tr><td><b>${esc((S.patients[m]||{}).name||'Patient')}</b><br><span class="muted">+91 ${esc(m)}</span></td><td class="n">${x.n}</td><td class="n">${rupee(x.v)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No bills in this period.</td></tr>';
+ dayClose();upiPanel();
  const q=($('#rbq').value||'').trim().toLowerCase();
  const L=S.adm.filter(a=>inH(a.h)&&(a.status==='in'||inD((a.out||a.in).slice(0,10)))).filter(a=>{const b=a.bill;return rbf==='all'||(rbf==='in'&&a.status==='in')||(rbf==='out'&&a.status!=='in')||(rbf==='due'&&b&&b.total>b.paid)})
   .filter(a=>!q||(a.name||'').toLowerCase().includes(q)||String(a.mob).includes(q)||String(a.id).toLowerCase().includes(q))
@@ -1159,6 +1407,7 @@ function reports(){
   return `<li class="bcard"><div class="who"><b>${esc(a.name)}</b> <span class="tag ${a.status==='in'?'':due?'r':'g'}" style="display:inline-block">${a.status==='in'?'Admitted now':due?'Payment due':'Paid'}</span><span>Bill ${esc(a.id)} · +91 ${esc(a.mob)}</span><span>${esc(H(a.h).name)} · ${esc(WN(a.ward))}, bed ${a.bed} · ${fmtDate(a.in.slice(0,10))}${a.out?' to '+fmtDate(a.out.slice(0,10)):''}</span></div>
   <div class="amt"><b>${rupee(b.total)}</b>${a.bill?(due?`<span class="due">${rupee(due)} due</span>`:'<span>Fully paid</span>'):'<span>Running total</span>'}</div>
   <div class="act"><button class="chip sm" type="button" data-bill="${esc(a.id)}">Open bill</button><button class="chip sm" type="button" data-billpdf="${esc(a.id)}">Download PDF</button>${due?`<button class="chip sm" type="button" data-pay="${esc(a.id)}">Record payment</button>`:''}</div></li>`}).join('')||'<li class="muted">No bills match.</li>'}
+function _rx(){}
 function patientExpense(){const m=$('#pexm').value.trim();if(!/^[6-9]\d{9}$/.test(m)){$('#pex').innerHTML='';return}
  const B=S.records.filter(r=>r.type==='bill'&&r.mob===m).sort((a,b)=>b.date.localeCompare(a.date)),tot=B.reduce((s,r)=>s+(+r.amount||0),0);
  if(!B.length){$('#pex').innerHTML='<p class="muted">No bills for this mobile.</p>';return}
@@ -1196,7 +1445,7 @@ function bloodUI(){
  $('#bsum').innerHTML=L.length?`<b>${bgPick}</b> blood: ${t} unit${t>1?'s':''} available at ${L.length} hospital${L.length>1?'s':''}.`:`<b>${bgPick}</b> blood is not available in any HealWeal hospital right now. Call 108 or the nearest government blood bank.`;
  $('#bblist').innerHTML=L.map(h=>{const v=h.blood[bgPick];return `<div class="bbh"><h3>${esc(h.name)} <span class="tag ${v<5?'':'g'}">${bgPick}: ${v} unit${v>1?'s':''}${v<5?' (low)':''}</span></h3><span class="muted">${esc([h.addr,h.city].filter(Boolean).join(', '))}${h.bloodUpd?' · updated '+fmtDate(h.bloodUpd.slice(0,10))+' '+new Date(h.bloodUpd).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):''}</span>
  <p style="margin:10px 0 0"><a class="btn dir" href="${esc(mapUrl(h))}" target="_blank" rel="noopener">${PIN}Get directions</a> ${telOf(h)?`<a class="btn ghost dir" href="tel:${esc(telOf(h))}">Call blood bank</a>`:''}</p></div>`}).join('')}
-function all(){fillSelects();bloodUI();breqPanel();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
+function all(){fillSelects();bloodUI();breqPanel();bedMgr();refreshBill();if(!$('#t-rep').hidden)reports();stkBadge();apptBadge();ambPanel();upiPanel();if(!$('#t-appt').hidden)apptPanel();dash();picker();board();stats();aov();doctors();slots();record();admin();docPanel();pharm();transfers();deskPreview();finder();labUI();labPanel()}
 
 /* OTP engine: real SMS through the HealWeal server when available, on-screen SMS otherwise */
 const verified=new Set(),OTPS={},boxes=$$('#otpgrid input');
@@ -1332,7 +1581,7 @@ $('#bmp').addEventListener('submit',e=>{e.preventDefault();const h=H($('#bmh').v
  else if(e.target.id==='disf'){const a=S.adm.find(x=>x.id===e.submitter?.dataset.id)||S.adm.find(x=>x.id===(bmap(h,k)[i]||{}).adm);if(!a)return;
   const bl=billOf(a),mode=$('#dmode').value,paid=mode==='Not paid yet'?0:Math.max(0,Math.min(bl.total,+$('#dpaid').value||0));
   a.out=new Date().toISOString();a.status='out';
-  a.bill={days:bl.days,rate:a.rate,room:bl.room,other:bl.other,total:bl.total,paid,mode,items:bl.ex.map(r=>[r.title,+r.amount||0])};
+  a.bill={days:bl.days,rate:a.rate,room:bl.room,other:bl.other,total:bl.total,paid,paid0:paid,by:byMe(),mode,items:bl.ex.map(r=>[r.title,+r.amount||0])};
   S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'bill',cat:'room',adm:a.id,title:'Room charges: '+WN(a.ward)+', '+bl.days+' day'+(bl.days>1?'s':''),amount:bl.room});
   S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'admission',title:'Discharged from '+WN(a.ward)+', bed '+a.bed,detail:($('#dnote').value.trim()?$('#dnote').value.trim()+'\n':'')+'Final bill '+rupee(bl.total)+', paid '+rupee(paid)+' ('+mode+')'});
   const hh=H(a.h);bmap(hh,a.ward)[a.bed]={s:'clean'};syncBeds(hh,a.ward);stamp();save();selBed=0;bedMgr();board();stats();aov();openBill(a);toast('Discharged. Bed '+a.bed+' is marked for cleaning.')}});
@@ -1344,9 +1593,16 @@ $('#rq').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!
  $$('#rq .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));reports()});
 $('#pexm').addEventListener('input',patientExpense);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(b){const a=S.adm.find(x=>x.id===b.dataset.bill);if(a)openBill(a)}});
-$('#rbills').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const a=S.adm.find(x=>x.id===b.dataset.pay);if(!a||!a.bill)return;
- const left=a.bill.total-a.bill.paid,v=prompt('Payment received from '+a.name+' (₹). Due: '+left,String(left));if(v===null)return;const n=Math.max(0,Math.min(left,+v||0));if(!n)return;
- a.bill={...a.bill,paid:a.bill.paid+n};setTimeout(refreshBill);S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'admission',title:'Payment received '+rupee(n),detail:'Against bill '+a.id});save();reports();toast('Payment of '+rupee(n)+' recorded')});
+$('#rbills').addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const a=S.adm.find(x=>x.id===b.dataset.pay);if(a&&a.bill)payForm(a)});
+function payForm(a){const due=a.bill.total-a.bill.paid;$('#dlgt').textContent='Record payment';
+ $('#dlgb').innerHTML=`<p style="margin-top:0"><b>${esc(a.name)}</b> · bill ${esc(a.id)}<br>Total ${rupee(a.bill.total)} · paid ${rupee(a.bill.paid)} · <b>due ${rupee(due)}</b></p>
+ <form id="payf"><div class="row"><div><label for="payam">Amount received (₹)</label><input id="payam" type="number" min="1" max="${due}" value="${due}" required></div><div><label for="paymd">Paid by</label><select id="paymd"><option>Cash</option><option>UPI</option><option>Card</option><option>Insurance</option><option>Cheque</option></select></div></div>
+ <label for="payref">Reference (UPI or card no., optional)</label><input id="payref" maxlength="30"><button class="btn" type="submit">Save payment</button></form>`;
+ try{$('#dlg').showModal()}catch(x){$('#dlg').setAttribute('open','')}
+ $('#payf').addEventListener('submit',ev=>{ev.preventDefault();const n=Math.max(0,Math.min(due,+$('#payam').value||0));if(!n)return;addPayment(a,n,$('#paymd').value,$('#payref').value.trim());$('#dlg').close()})}
+function addPayment(a,n,mode,ref){a.bill={...a.bill,paid:a.bill.paid+n};
+ S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'admission',title:'Payment received '+rupee(n),detail:'Against bill '+a.id+' · '+mode+(ref?' · ref '+ref:''),adm:a.id,amt:n,mode,by:byMe(),ts:new Date().toISOString()});
+ save();reports();setTimeout(refreshBill);toast('Payment of '+rupee(n)+' recorded')}
 $('#rcsv').addEventListener('click',()=>{const hq=$('#rph').value,f=$('#rfrom').value||'0000',t=$('#rto').value||'9999';
  const B=S.records.filter(r=>r.type==='bill'&&(hq==='all'||r.hosp===hq)&&r.date>=f&&r.date<=t);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv=['Date,Hospital,Patient,Mobile,Item,Type,Amount'].concat(B.map(r=>[r.date,H(r.hosp).name,(S.patients[r.mob]||{}).name||'',r.mob,r.title,CN(catOf(r)),r.amount||0].map(q).join(','))).join('\n');
@@ -1376,15 +1632,16 @@ $('#lres').addEventListener('submit',e=>{if(e.target.id!=='lrf')return;e.prevent
  const note=$('#lnote').value.trim();if(note)lines.push('Note: '+note);
  l.status='ready';l.results=res;l.done=today();
  S.records.push({id:nid('E'),mob:l.mob,hosp:l.hosp,date:today(),type:'report',title:t.n,detail:lines.join('\n')});
- S.records.push({id:nid('E'),mob:l.mob,hosp:l.hosp,date:today(),type:'bill',cat:'lab',title:'Lab: '+t.n,amount:t.p});
+ l.note=note;S.records.push({id:nid('E'),mob:l.mob,hosp:l.hosp,date:today(),type:'bill',cat:'lab',title:'Lab: '+t.n,amount:t.p,mode:'Counter',by:byMe(),ts:new Date().toISOString()});
  save();labPanel();record();deskPreview();
  $('#lres').innerHTML=`<h3>Report published</h3><div class="note ok">${esc(t.n)} for ${esc(l.name)} is now in their health file, with a bill of ₹${t.p}.</div><pre style="white-space:pre-wrap;font:inherit">${lines.map(x=>x.includes('(HIGH)')||x.includes('(LOW)')?`<span class="hi-v">${esc(x)}</span>`:esc(x)).join('\n')}</pre>`;
  toast('Report published to the patient file')});
 $('#phosp').addEventListener('change',pharm);
+$('#slist').addEventListener('click',e=>{const b=e.target.closest('[data-reorder]');if(!b)return;const s3=stockOf($('#phosp').value)[b.dataset.reorder]||[];$('#sname').value=b.dataset.reorder;$('#sqty').value=b.dataset.rq;$('#sprice').value=s3[1]||'';$('#smin').value=s3[3]||'';$('#sexp').value='';$('#sexp').focus();$('#sexp').scrollIntoView({behavior:'smooth',block:'center'})});
 $('#sname').addEventListener('input',()=>{const nm=$('#sname').value.trim(),s=stockOf($('#phosp').value)[nm];if(s)$('#sprice').value=s[1];else if(MEDS[nm])$('#sprice').value=MEDS[nm]});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();const h=$('#phosp').value;if(!h)return;
  const n=$('#sname').value.trim(),add=Math.max(1,+$('#sqty').value||0),pr=Math.max(0,+$('#sprice').value||0);
- const st=S.stock[h]=S.stock[h]||{},c0=st[n]||[0,pr];st[n]=[c0[0]+add,pr];save();pharm();finder();fillSelects();$('#sf').reset();toast(n+': stock now '+st[n][0])});
+ const st=S.stock[h]=S.stock[h]||{},c0=st[n]||[0,pr];st[n]=[c0[0]+add,pr,$('#sexp').value||c0[2]||'',$('#smin').value!==''?Math.max(0,+$('#smin').value||0):(c0[3]||0)];save();pharm();finder();fillSelects();$('#sf').reset();toast(n+': stock now '+st[n][0])});
 $('#picker').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){cur=b.dataset.h;picker();board()}});
 $('#dis').addEventListener('change',doctors);$('#dhosp').addEventListener('change',doctors);$('#dq').addEventListener('input',doctors);
 $('#bhosp').addEventListener('change',()=>{bdocs();slots()});$('#bdoc').addEventListener('change',slots);$('#bdate').addEventListener('change',slots);
@@ -1431,10 +1688,10 @@ $('#tlist').addEventListener('click',e=>{
  save();transfers();board();stats();aov();admin();bedMgr();toast('Patient accepted.'+note)});
 /* admin */
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;
- $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));['admin','bed','rep','desk','doc','lab','pharm','blood'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.t==='admin')changeLog();if(b.dataset.t==='blood')breqPanel();if(b.dataset.edit){admin();setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(b.dataset.t==='bed')bedMgr()});
+ $$('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));TABS.forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='rep')reports();if(b.dataset.t==='appt')apptPanel();if(b.dataset.t==='amb')ambPanel();if(b.dataset.t==='pharm')pharm();if(b.dataset.t==='admin')dash();if(b.dataset.t==='admin')changeLog();if(b.dataset.t==='blood')breqPanel();if(b.dataset.edit){admin();setTimeout(()=>$('#epanel').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(b.dataset.t==='bed')bedMgr()});
 $('#ahosp').addEventListener('change',admin);
 $('#asave').addEventListener('click',()=>{const h=H(myH()||$('#ahosp').value);if(!h.id)return;if(!canEdit(h.id)){toast('You can edit only your own hospital.');return}let bad=false;
- const nm=$('#aname').value.trim();if(nm)h.name=nm.slice(0,80);h.addr=$('#aaddr').value.trim().slice(0,120);h.city=$('#acity').value.trim().slice(0,40);h.phone=$('#aphone').value.trim().slice(0,30);
+ const nm=$('#aname').value.trim();if(nm)h.name=nm.slice(0,80);h.addr=$('#aaddr').value.trim().slice(0,120);h.city=$('#acity').value.trim().slice(0,40);h.phone=$('#aphone').value.trim().slice(0,30);h.upi=$('#aupi').value.trim().slice(0,60);
  h.floors=linesOf($('#afloors').value).slice(0,40).map(([a,b])=>[a.slice(0,40),b.slice(0,160)]);
  h.depts=linesOf($('#adepts').value).slice(0,30).map(([a,b])=>[a.slice(0,60),b.slice(0,80)]);
  h.prices=linesOf($('#aprices').value).slice(0,40).map(([a,b])=>[a.slice(0,60),Math.max(0,+String(b).replace(/[^\d.]/g,'')||0)]).filter(x=>x[1]>0);
@@ -1475,9 +1732,9 @@ $('#rx').addEventListener('submit',e=>{e.preventDefault();
  S.rx.push(r);save();pharm();$('#rx').reset();$('#rxmsg').innerHTML=`<div class="note ok">Prescription ${esc(r.id)} sent to the pharmacy.</div>`});
 $('#pq').addEventListener('click',e=>{const b=e.target.closest('[data-fill]');if(!b)return;
  const r=S.rx.find(x=>x.id===b.dataset.fill);if(!r)return;let total=0;const hosp=$('#phosp').value||D(r.doc).h||'',st=S.stock[hosp]=S.stock[hosp]||{},miss=[];
- r.meds.forEach(([m,q])=>{const s=st[m];if(s&&s[0]>=q){st[m]=[s[0]-q,s[1]];total+=q*s[1];S.records.push({id:nid('E'),mob:r.mob,hosp,date:today(),type:'medicine',title:m,detail:'Prescribed by '+D(r.doc).name+', quantity '+q+', from '+H(hosp).name+' medical store'})}else miss.push(m)});
+ r.meds.forEach(([m,q])=>{const s=st[m];if(s&&s[0]>=q){st[m]=[s[0]-q,s[1],s[2]||'',s[3]||0];total+=q*s[1];S.records.push({id:nid('E'),mob:r.mob,hosp,date:today(),type:'medicine',title:m,detail:'Prescribed by '+D(r.doc).name+', quantity '+q+', from '+H(hosp).name+' medical store'})}else miss.push(m)});
  if(miss.length)r.missing=miss;
- r.done=true;S.records.push({id:nid('E'),mob:r.mob,hosp,date:today(),type:'bill',cat:'med',title:'Medicines '+r.id,amount:Math.round(total)});
+ r.done=true;S.records.push({id:nid('E'),mob:r.mob,hosp,date:today(),type:'bill',cat:'med',title:'Medicines '+r.id,amount:Math.round(total),mode:'Counter',by:byMe(),ts:new Date().toISOString()});
  if(!S.patients[r.mob])S.patients[r.mob]={name:r.name,age:'',gender:'',blood:'',allergies:''};
  save();pharm();record();finder();toast('Bill of '+rupee(total)+' added'+(r.missing?'. Not in stock: '+r.missing.join(', '):''))});
 $('#reset').addEventListener('click',()=>{try{localStorage.removeItem('healweal2')}catch(e){}S=fresh();user=null;verified.clear();cur=S.hosp[0].id;all();toast('Demo data reset')});

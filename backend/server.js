@@ -220,9 +220,9 @@ app.get('/api/me', requireLogin, (req, res) => res.json({ ok: true, mobile: req.
 //   everyone      : hospitals, doctors, medicine stock, which appointment slots are taken
 //   patient (OTP) : the above + their own file (profile, records, labs, appointments, transfers, prescriptions)
 //   staff (login) : everything, and may change everything
-const COLS = ['hosp', 'docs', 'patients', 'records', 'transfers', 'appts', 'rx', 'stock', 'labs', 'meta', 'photos', 'adm', 'breq'];
+const COLS = ['hosp', 'docs', 'patients', 'records', 'transfers', 'appts', 'rx', 'stock', 'labs', 'meta', 'photos', 'adm', 'breq', 'amb', 'pay'];
 const PUBLIC = ['hosp', 'docs', 'stock', 'meta', 'photos'];
-const OWN = { records: 'mob', labs: 'mob', appts: 'mob', transfers: 'mob', rx: 'mob', adm: 'mob', breq: 'mob' };
+const OWN = { records: 'mob', labs: 'mob', appts: 'mob', transfers: 'mob', rx: 'mob', adm: 'mob', breq: 'mob', amb: 'mob', pay: 'mob' };
 const ID_RE = /^[A-Za-z0-9_\-.~:@+]{1,150}$/;
 const str = (v, n = 200) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
@@ -290,6 +290,18 @@ function patientDoc(w, c, id, d) {
     if (d.mob !== w.mobile || !r.name || !db.get('hosp', r.hosp) || !G.includes(r.group) || !r.by || !/^B[A-Z0-9]{3,14}$/.test(id)) return null;
     return r;
   }
+  if (c === 'amb') {
+    const T = ['accident', 'heart', 'breathing', 'pregnancy', 'stroke', 'other'], lat = +d.lat, lng = +d.lng;
+    const r = { mob: w.mobile, name: str(d.name, 80), addr: str(d.addr, 200), land: str(d.land, 100), type: T.includes(d.type) ? d.type : 'other', hosp: db.get('hosp', str(d.hosp, 60)) ? str(d.hosp, 60) : '', people: Math.max(1, Math.min(9, Math.round(+d.people || 1))), status: 'new', ts: new Date().toISOString() };
+    if (isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat || lng)) { r.lat = Math.round(lat * 1e5) / 1e5; r.lng = Math.round(lng * 1e5) / 1e5; }
+    if (d.mob !== w.mobile || !r.name || (!r.addr && r.lat == null) || !/^A[A-Z0-9]{3,14}$/.test(id)) return null;
+    return r;
+  }
+  if (c === 'pay') {
+    const a = db.get('adm', str(d.adm, 30)), amt = Math.round(+d.amt || 0), ref = str(d.ref, 30).replace(/\s+/g, '');
+    if (!a || a.mob !== w.mobile || d.mob !== w.mobile || !a.bill || amt < 1 || amt > a.bill.total - a.bill.paid || !/^[A-Za-z0-9]{6,30}$/.test(ref) || !/^P[A-Z0-9]{3,14}$/.test(id)) return null;
+    return { mob: w.mobile, adm: str(d.adm, 30), hosp: a.h, name: a.name, amt, ref, status: 'new', ts: new Date().toISOString() };
+  }
   if (c === 'patients' && id === w.mobile) return { name: str(d.name, 80), age: '', gender: '', blood: '', allergies: '' };
   return null;
 }
@@ -320,7 +332,9 @@ function describe(c, old, d, del) {
   if (c === 'labs') return old ? 'Lab ' + (d.test || '') + ' for ' + (d.name || '') + ': ' + d.status : 'Ordered lab test ' + (d.test || '') + ' for ' + (d.name || '');
   if (c === 'rx') return old ? 'Updated prescription for +91 ' + d.mob : 'Wrote a prescription for +91 ' + d.mob;
   if (c === 'transfers') return old ? 'Transfer of +91 ' + d.mob + ': ' + d.status : 'Sent a transfer request for +91 ' + d.mob;
-  if (c === 'stock') return 'Updated medicine stock';
+  if (c === 'stock') return 'Updated medicine stock: ' + (d ? d.name + ' ' + d.q + ' units' : '');
+  if (c === 'amb') return old && old.status !== d.status ? 'Ambulance request from ' + d.name + ': ' + ({ ok: 'accepted', way: 'ambulance on the way', done: 'completed', no: 'cancelled' }[d.status] || d.status) : '';
+  if (c === 'pay') return old && old.status !== d.status ? 'UPI payment ' + rs(d.amt) + ' from ' + d.name + ' (ref ' + d.ref + '): ' + (d.status === 'ok' ? 'confirmed' : 'rejected') : '';
   if (c === 'patients') return old ? 'Edited patient profile +91 ' + id_(d) : '';
   if (c === 'appts') return old ? 'Updated an appointment' : 'Booked an appointment for ' + (d.name || '');
   return '';
@@ -463,6 +477,81 @@ app.delete('/api/staff/users/:user', requireAdmin, async (req, res) => {
 });
 
 // Serve only the website page (never the backend folder or .env).
+// ---------------- Reminders, QR codes and backups ----------------
+// Plain text SMS (appointment reminders). OTP-only routes (MSG91 OTP, Fast2SMS OTP) cannot send free text,
+// so those need a separate DLT-approved reminder template before reminders can go out by SMS.
+async function sendText(mobile, text) {
+  if (SMS_PROVIDER === 'console') { console.log(`[DEV SMS] +91 ${mobile}: ${text}`); return 'printed in the server log (test mode)'; }
+  if (SMS_PROVIDER === 'twilio') {
+    const sid = process.env.TWILIO_ACCOUNT_SID || '', tok = process.env.TWILIO_AUTH_TOKEN || '';
+    const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, { method: 'POST', headers: { authorization: 'Basic ' + Buffer.from(sid + ':' + tok).toString('base64'), 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ To: '+91' + mobile, From: process.env.TWILIO_FROM || '', Body: text }) });
+    if (!r.ok) throw new Error('Twilio: ' + r.status);
+    return 'sent by SMS';
+  }
+  throw new Error('Reminder SMS needs a DLT reminder template for ' + SMS_PROVIDER + '. Use the WhatsApp button for now.');
+}
+const istDay = (plus = 0) => new Date(Date.now() + 5.5 * 3600e3 + plus * 864e5).toISOString().slice(0, 10);
+function remindText(a) {
+  const d = db.get('docs', a.doc) || {}, h = db.get('hosp', d.h) || {};
+  return `HealWeal reminder: ${a.name}, your appointment with ${d.name || 'the doctor'} at ${h.name || 'the hospital'} is on ${a.date} at ${a.slot}. Token ${a.tok || ''}. Please come 15 minutes early.`;
+}
+async function remind(id, by) {
+  const a = db.get('appts', id); if (!a) throw new Error('Appointment not found');
+  const how = await sendText(a.mob, remindText(a));
+  await db.put('appts', id, { ...a, rem: new Date().toISOString(), remBy: by });
+  return how;
+}
+app.post('/api/staff/remind', writeLimiter, async (req, res) => {
+  const w = who(req); if (!isStaff(w)) return res.status(401).json({ ok: false, error: 'Please log in first.' });
+  const ids = Array.isArray(req.body && req.body.ids) ? req.body.ids.slice(0, 100).map(x => str(x, 80)) : [], out = [];
+  for (const id of ids) {
+    const a = db.get('appts', id), d = a && db.get('docs', a.doc);
+    if (!a) { out.push({ id, ok: false, error: 'Not found' }); continue; }
+    if (w.h && d && d.h !== w.h) { out.push({ id, ok: false, error: 'Not your hospital' }); continue; }
+    try { out.push({ id, ok: true, how: await remind(id, (db.get('_users', w.user) || {}).name || w.user) }); }
+    catch (e) { out.push({ id, ok: false, error: e.message }); }
+  }
+  res.json({ ok: true, results: out });
+});
+// Automatic reminders: after 6 pm (India time) send one reminder for every appointment tomorrow that has none yet.
+async function autoRemind() {
+  const now = new Date(Date.now() + 5.5 * 3600e3); if (now.getUTCHours() < 18) return;
+  const tm = istDay(1);
+  for (const { id, data } of db.all('appts')) if (data.date === tm && !data.rem) { try { await remind(id, 'Automatic'); } catch (e) { console.warn('Reminder not sent:', e.message); return; } }
+}
+// UPI QR code as an SVG picture (only for upi:// payment links).
+let QR = null; try { QR = require('qrcode'); } catch { }
+app.get('/api/qr', (req, res) => {
+  const d = String(req.query.d || '');
+  if (!QR || !/^upi:\/\/pay\?/.test(d) || d.length > 400) return res.status(400).json({ ok: false, error: 'Bad QR request' });
+  QR.toString(d, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }, (e, svg) => { if (e) return res.status(500).end(); res.set('Content-Type', 'image/svg+xml').set('Cache-Control', 'public, max-age=86400').send(svg); });
+});
+// Full backup (admins only). Passwords are never included.
+function backupData() {
+  const out = { app: 'HealWeal', exportedAt: new Date().toISOString(), data: {} };
+  for (const c of [...COLS, '_log']) { const o = {}; db.all(c).forEach(d => { o[d.id] = d.data; }); out.data[c] = o; }
+  out.data._users = Object.fromEntries(db.all('_users').map(u => [u.id, { role: u.data.role, name: u.data.name || '', h: u.data.h || '' }]));
+  return out;
+}
+app.get('/api/staff/backup', requireAdmin, (req, res) => {
+  res.set('Content-Disposition', `attachment; filename="healweal-backup-${istDay()}.json"`).set('Cache-Control', 'no-store');
+  res.json(backupData());
+});
+// Automatic daily backup copy on this computer/server (keeps the last 14 days).
+const BK = path.join(__dirname, 'data', 'backups');
+function autoBackup() {
+  try {
+    fs.mkdirSync(BK, { recursive: true });
+    const f = path.join(BK, `healweal-${istDay()}.json`);
+    if (!fs.existsSync(f)) fs.writeFileSync(f, JSON.stringify(backupData()));
+    fs.readdirSync(BK).filter(n => /^healweal-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().slice(0, -14).forEach(n => fs.unlinkSync(path.join(BK, n)));
+  } catch (e) { console.warn('Backup not written:', e.message); }
+}
+app.get('/api/staff/backup/info', requireAdmin, (req, res) => {
+  let files = []; try { files = fs.readdirSync(BK).filter(n => n.endsWith('.json')).sort().reverse(); } catch { }
+  res.json({ ok: true, files: files.slice(0, 14) });
+});
+
 // Always send the newest page: browsers must check for a fresh copy every time.
 app.get(['/', '/index.html'], (req, res) => { res.set('Cache-Control', 'no-cache, no-store, must-revalidate'); res.sendFile(path.join(__dirname, '..', 'index.html'), { cacheControl: false, lastModified: false, etag: false }); });
 for (const f of ['logo-full.png', 'logo-icon.png']) app.get('/' + f, (req, res) => res.sendFile(path.join(__dirname, '..', f)));
@@ -474,6 +563,7 @@ db.init().then(async name => {
     for (const { path: p, data } of require('./seed-data.json')) { const [c, id] = p.split('/'); await db.put(c, id, data); }
     console.log('Database was empty: loaded the HealWeal sample hospitals and doctors.');
   }
+  autoBackup(); setInterval(autoBackup, 3 * 3600e3); setInterval(() => autoRemind().catch(() => { }), 30 * 60e3);
   const server = app.listen(PORT, () => console.log(`HealWeal running on http://localhost:${PORT} (SMS: ${SMS_PROVIDER}, data: ${name}, ${db.count()} documents)`));
   const stop = () => server.close(() => Promise.resolve(db.close()).finally(() => process.exit(0)));
   process.on('SIGINT', stop); process.on('SIGTERM', stop);
