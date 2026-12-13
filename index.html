@@ -875,7 +875,7 @@ const bview=(h,k)=>(h.bm&&h.bm[k])||Object.fromEntries(Array.from({length:h.beds
 const bedAt=(h,k,i)=>bview(h,k)[i]||{s:'free'};
 function freeBed(h,k){for(let i=1;i<=h.beds[k][0];i++)if(bedAt(h,k,i).s==='free')return i;return 0}
 const stay=a=>Math.max(1,Math.ceil(((a.out?new Date(a.out):new Date())-new Date(a.in))/DAY));
-const extras=a=>S.records.filter(r=>r.type==='bill'&&r.mob===a.mob&&r.hosp===a.h&&!(r.cat==='room'&&r.adm===a.id)&&(r.adm===a.id||(!r.adm&&r.date>=a.in.slice(0,10)&&(!a.out||r.date<=a.out.slice(0,10)))));
+let chEdit='';const extras=a=>S.records.filter(r=>r.type==='bill'&&r.mob===a.mob&&r.hosp===a.h&&!(r.cat==='room'&&r.adm===a.id)&&(r.adm===a.id||(!r.adm&&r.date>=a.in.slice(0,10)&&(!a.out||r.date<=a.out.slice(0,10)))));
 function billOf(a){const days=stay(a),room=days*(+a.rate||0),ex=extras(a),other=ex.reduce((s,r)=>s+(+r.amount||0),0);return{days,room,ex,other,total:room+other}}
 function admit(h,k,i,o){
  if(!S.patients[o.mob])S.patients[o.mob]={name:o.name,age:'',gender:'',blood:'',allergies:''};
@@ -1071,13 +1071,14 @@ function bedPanel(){
  const h=H($('#bmh').value),k=$('#bmw').value,i=selBed,box=$('#bmp');
  if(!i||!h.id){box.innerHTML='<p class="muted" style="margin:0">Tap a bed to admit a patient, add charges, discharge with a final bill, or change its status.</p>';return}
  const b=bedAt(h,k,i),a=b.adm&&S.adm.find(x=>x.id===b.adm&&x.status==='in'),head=`<h3>${esc(WN(k))} · bed ${i} <span class="tag">${BS[b.s]||'Occupied'}</span></h3>`;
- if(a){const bl=billOf(a),pr=(h.prices||[]);
+ if(a){const bl=billOf(a),pr=(h.prices||[]);if(chEdit&&!bl.ex.some(r=>r.id===chEdit))chEdit='';
   box.innerHTML=head+`<p style="margin:0"><b>${esc(a.name)}</b> · +91 ${esc(a.mob)}${a.doc?' · '+esc(D(a.doc).name):''}</p><p class="muted" style="margin:2px 0 8px">Admitted ${fmtDate(a.in.slice(0,10))} · ${bl.days} day${bl.days>1?'s':''} × ${rupee(a.rate)}${a.reason?' · '+esc(a.reason):''}</p>
-  <table class="bill"><tr><td>Room (${bl.days} × ${rupee(a.rate)})</td><td>${rupee(bl.room)}</td></tr>${bl.ex.map(r=>`<tr><td>${esc(r.title)} <span class="muted">${esc(CN(catOf(r)))}</span></td><td>${rupee(r.amount||0)}</td></tr>`).join('')}<tr class="tot"><td>Bill so far</td><td>${rupee(bl.total)}</td></tr></table>
-  <form id="chf"><h3 style="font-size:16px">Add a charge</h3>${pr.length?`<label for="chp">From price list</label><select id="chp"><option value="">Choose…</option>${pr.map((x,j)=>`<option value="${j}">${esc(x[0])} · ${rupee(x[1])}</option>`).join('')}</select>`:''}
+  <table class="bill"><tr><td>Room (${bl.days} × ${rupee(a.rate)})</td><td>${rupee(bl.room)}</td></tr>${bl.ex.map(r=>`<tr${chEdit===r.id?' style="background:color-mix(in srgb,var(--royal) 14%,transparent)"':''}><td>${esc(r.title)} <span class="muted">${esc(CN(catOf(r)))}</span><br><button class="chip sm" type="button" data-chedit="${esc(r.id)}">Edit</button> <button class="chip sm" type="button" data-chdel="${esc(r.id)}">Remove</button></td><td>${rupee(r.amount||0)}</td></tr>`).join('')}<tr class="tot"><td>Bill so far</td><td>${rupee(bl.total)}</td></tr></table>
+  <form id="chf"><h3 style="font-size:16px">${chEdit?'Change this charge':'Add a charge'}</h3>${pr.length?`<label for="chp">From price list</label><select id="chp"><option value="">Choose…</option>${pr.map((x,j)=>`<option value="${j}">${esc(x[0])} · ${rupee(x[1])}</option>`).join('')}</select>`:''}
   <div class="row"><div><label for="cht">Item</label><input id="cht" required maxlength="80" placeholder="Doctor visit"></div><div><label for="cha">Amount (₹)</label><input id="cha" type="number" min="1" required></div><div><label for="chc">Type</label><select id="chc">${CATS.filter(c=>c[0]!=='room').map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></div></div>
-  <button class="btn" type="submit">Add to bill</button></form>
-  <p><button class="chip sm" type="button" data-file="${esc(a.mob)}">Open health file</button> <button class="btn red" type="button" data-act="dis">Discharge and final bill</button></p>`;return}
+  <button class="btn" type="submit">${chEdit?'Save change':'Add to bill'}</button>${chEdit?' <button class="chip sm" type="button" data-chcancel="1">Cancel</button>':''}</form>
+  <p><button class="chip sm" type="button" data-file="${esc(a.mob)}">Open health file</button> <button class="btn red" type="button" data-act="dis">Discharge and final bill</button></p>`;
+  if(chEdit){const r=S.records.find(x=>x.id===chEdit);if(r){$('#cht').value=r.title||'';$('#cha').value=r.amount||'';$('#chc').value=catOf(r)}}return}
  if(b.s==='occ'){box.innerHTML=head+'<p class="muted">Occupied, but no patient file is linked to this bed.</p><button class="chip sm" type="button" data-act="clean">Mark as being cleaned</button> <button class="chip sm" type="button" data-act="free">Mark free</button>';return}
  const docs=S.docs.filter(d=>d.h===h.id);
  box.innerHTML=head+(b.s==='clean'?'<p><button class="btn" type="button" data-act="free">Cleaning done: mark free</button></p>':'')+
@@ -1311,6 +1312,11 @@ $('#bmp').addEventListener('input',e=>{if(e.target.id==='admm'){const p=S.patien
 $('#bmp').addEventListener('change',e=>{if(e.target.id==='chp'){const h=H($('#bmh').value),x=(h.prices||[])[+e.target.value];if(x){$('#cht').value=x[0];$('#cha').value=x[1]}}});
 $('#bmp').addEventListener('click',e=>{
  const f=e.target.closest('[data-file]');if(f){openFile(f.dataset.file);return}
+ const ce=e.target.closest('[data-chedit]');if(ce){chEdit=ce.dataset.chedit;bedPanel();$('#cha').focus();return}
+ if(e.target.closest('[data-chcancel]')){chEdit='';bedPanel();return}
+ const cd=e.target.closest('[data-chdel]');if(cd){const r=S.records.find(x=>x.id===cd.dataset.chdel);if(!r)return;
+  if(!confirm('Remove "'+r.title+'" ('+rupee(r.amount||0)+') from this bill?'))return;
+  S.records=S.records.filter(x=>x!==r);if(chEdit===r.id)chEdit='';save();bedPanel();bedMgr();refreshBill();toast('Charge removed from the bill');return}
  const b=e.target.closest('[data-act]');if(!b)return;const h=H($('#bmh').value),k=$('#bmw').value,i=selBed,m=bmap(h,k),act=b.dataset.act;
  if(act==='back'){bedPanel();return}
  if(act==='dis'){const a=S.adm.find(x=>x.id===(m[i]||{}).adm);if(a)disPanel(a);return}
@@ -1320,6 +1326,8 @@ $('#bmp').addEventListener('submit',e=>{e.preventDefault();const h=H($('#bmh').v
  if(e.target.id==='admf'){const mob=$('#admm').value.trim();if(S.adm.some(a=>a.mob===mob&&a.status==='in')){toast('This patient is already admitted.');return}
   const a=admit(h,k,i,{mob,name:$('#admn').value.trim(),doc:$('#admd').value,reason:$('#admr').value.trim()});save();bedMgr();board();stats();aov();toast(a.name+' admitted to bed '+i)}
  else if(e.target.id==='chf'){const a=S.adm.find(x=>x.id===(bmap(h,k)[i]||{}).adm);if(!a)return;
+  const r0=chEdit&&S.records.find(x=>x.id===chEdit);
+  if(r0){Object.assign(r0,{cat:$('#chc').value,title:$('#cht').value.trim(),amount:Math.max(0,+$('#cha').value||0)});chEdit='';save();bedPanel();bedMgr();refreshBill();toast('Charge changed');return}
   S.records.push({id:nid('E'),mob:a.mob,hosp:a.h,date:today(),type:'bill',cat:$('#chc').value,adm:a.id,title:$('#cht').value.trim(),amount:Math.max(0,+$('#cha').value||0)});save();bedPanel();bedMgr();refreshBill();toast('Charge added')}
  else if(e.target.id==='disf'){const a=S.adm.find(x=>x.id===e.submitter?.dataset.id)||S.adm.find(x=>x.id===(bmap(h,k)[i]||{}).adm);if(!a)return;
   const bl=billOf(a),mode=$('#dmode').value,paid=mode==='Not paid yet'?0:Math.max(0,Math.min(bl.total,+$('#dpaid').value||0));
